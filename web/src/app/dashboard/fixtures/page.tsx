@@ -28,7 +28,7 @@ export default async function ClubFixturesPage({ searchParams }: { searchParams:
     <div className="space-y-6">
       <PageHeader
         title="Club fixtures"
-        description={`${club.name}'s matches from today, and who's umpiring them.`}
+        description={`${club.name}'s upcoming matches and umpires.`}
         actions={
           <>
             <Button variant="outline" asChild>
@@ -44,7 +44,7 @@ export default async function ClubFixturesPage({ searchParams }: { searchParams:
           </>
         }
       />
-      {deleted && <p className="text-muted-foreground">The fixture was deleted, and anyone appointed to it was emailed.</p>}
+      {deleted && <p className="text-muted-foreground">Fixture deleted. Its umpires were emailed.</p>}
 
       <nav aria-label="Which fixtures" className="inline-flex rounded-lg bg-muted p-1">
         {[

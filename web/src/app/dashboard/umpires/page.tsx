@@ -43,7 +43,7 @@ export default async function ClubUmpiresPage() {
         </CardHeader>
         <CardContent>
           {umpires.items.length === 0 ? (
-            <p className="text-muted-foreground">No umpires yet. Add them above.</p>
+            <p className="text-muted-foreground">No umpires yet.</p>
           ) : (
             <Table>
               <TableHeader>

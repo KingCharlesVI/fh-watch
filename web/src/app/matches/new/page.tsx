@@ -13,7 +13,7 @@ export default async function RecordMatchPage() {
     <div className="space-y-6">
       <PageHeader
         title="Record a match"
-        description="For a match you umpired without the watch. Fill in how it was set up; next you'll add the goals and cards."
+        description="For a match umpired without the watch. Goals and cards come next."
         back={{ href: "/dashboard", label: "Dashboard" }}
       />
       <Card>

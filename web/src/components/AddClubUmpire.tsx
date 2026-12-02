@@ -24,7 +24,7 @@ export function AddClubUmpire({ clubId }: { clubId: string }) {
           router.refresh();
         }}
       />
-      <p className="text-sm text-muted-foreground">They need an account on this site. Anyone can register, and every account can umpire.</p>
+      <p className="text-sm text-muted-foreground">They need an account here. Anyone can register.</p>
     </div>
   );
 }

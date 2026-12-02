@@ -51,7 +51,7 @@ export function MatchHistory({ items }: { items: MatchHistoryEntry[] }) {
                   ))}
                 </ul>
               ) : (
-                e.action === "update" && <p className="mt-1 text-sm text-muted-foreground">Nothing shown on the match page changed.</p>
+                e.action === "update" && <p className="mt-1 text-sm text-muted-foreground">No visible changes.</p>
               )}
             </li>
           ))}

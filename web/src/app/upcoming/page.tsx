@@ -20,7 +20,7 @@ export default async function UpcomingPage() {
     <div className="space-y-6">
       <PageHeader
         title="Upcoming"
-        description="Matches you've set up ahead of time. They appear in Upcoming on your phone, ready to send to the watch."
+        description="Set up ahead of time, ready to send from your phone to the watch."
         actions={
           <Button asChild>
             <Link href="/upcoming/new">

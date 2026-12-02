@@ -210,8 +210,6 @@ function Marker({ event: e }: { event: MatchEvent }) {
 
 function eventTitle(e: MatchEvent): string {
   switch (e.type) {
-    case "goal":
-      return e.method === "pc" ? "Goal from a penalty corner" : e.method === "ps" ? "Goal from a penalty stroke" : "Goal";
     case "shootout_attempt":
       return e.forfeit ? "Forfeited" : e.scored ? "Scored" : "Missed";
     default:
@@ -222,7 +220,7 @@ function eventTitle(e: MatchEvent): string {
 /** One card per event, under a heading per period, edged in the team's colour. */
 function Timeline({ data }: { data: FullMatch }) {
   const { document: doc, summary: s } = data;
-  // A scored stroke shows as its goal ("Goal from a penalty stroke"), so only missed strokes are listed.
+  // A scored stroke shows as its goal ("Goal (PS)"), so only missed strokes are listed.
   const events = s.timeline.filter((e) => TIMELINE_TYPES.has(e.type) && !(e.type === "penalty_stroke" && e.scored));
   const inShootout = (e: MatchEvent) => e.type === "shootout_attempt" || (e.type === "card" && e.shootout === true);
   const sectionOf = (e: MatchEvent) =>
@@ -239,7 +237,7 @@ function Timeline({ data }: { data: FullMatch }) {
   return (
     <Section id="timeline" title="Timeline">
       {sections.length === 0 ? (
-        <p className="rounded-lg border bg-card px-5 py-8 text-center text-muted-foreground">No goals, cards or notes recorded.</p>
+        <p className="rounded-lg border bg-card px-5 py-8 text-center text-muted-foreground">No goals or cards.</p>
       ) : (
         <div className="space-y-5">
           {sections.map((sec) => (
@@ -289,10 +287,10 @@ function Statistics({ data }: { data: FullMatch }) {
   const { document: doc, summary: s } = data;
   const rows: { label: string; home: number; away: number; text?: [string, string] }[] = [];
   // Corners and strokes aren't recorded any more; only older matches have them.
-  if (s.penaltyCorners.home + s.penaltyCorners.away > 0) rows.push({ label: "Penalty corners", home: s.penaltyCorners.home, away: s.penaltyCorners.away });
+  if (s.penaltyCorners.home + s.penaltyCorners.away > 0) rows.push({ label: "PCs", home: s.penaltyCorners.home, away: s.penaltyCorners.away });
   if (s.penaltyStrokes.home.awarded + s.penaltyStrokes.away.awarded > 0) {
     rows.push({
-      label: "Penalty strokes (scored)",
+      label: "PS (scored)",
       home: s.penaltyStrokes.home.awarded,
       away: s.penaltyStrokes.away.awarded,
       text: [`${s.penaltyStrokes.home.awarded} (${s.penaltyStrokes.home.scored})`, `${s.penaltyStrokes.away.awarded} (${s.penaltyStrokes.away.scored})`],

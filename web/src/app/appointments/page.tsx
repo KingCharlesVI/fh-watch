@@ -41,8 +41,7 @@ export default async function AppointmentsPage() {
       {clubs.items.length === 0 && mine.items.length === 0 && (
         <Card>
           <CardContent className="text-muted-foreground">
-            Clubs appoint umpires from their own list. To be on one, ask the club&apos;s admin to add you. You can still set up and umpire any match
-            yourself, as always.
+            Ask a club&apos;s admin to add you to their umpires. You can still umpire any match yourself.
           </CardContent>
         </Card>
       )}
@@ -93,7 +92,7 @@ export default async function AppointmentsPage() {
       </Section>
 
       {cover.items.length > 0 && (
-        <Section title="Cover wanted" description="Others in your clubs who can't make a match they accepted. Take one over and it's yours.">
+        <Section title="Cover wanted" description="Matches other umpires in your clubs can no longer make.">
           {cover.items.map((a) => (
             <AppointmentCard key={a.id} a={a} whose={`${a.displayName}'s`}>
               <ActionForm

@@ -12,7 +12,7 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
         <TriangleAlert className="size-7" />
       </span>
       <h1 className="font-heading text-3xl font-semibold tracking-tight">Something went wrong</h1>
-      <p className="text-muted-foreground">This page couldn&apos;t be loaded just now. Try again in a moment.</p>
+      <p className="text-muted-foreground">This page couldn&apos;t load. Try again in a moment.</p>
       <div className="flex flex-wrap justify-center gap-2 pt-2">
         <Button onClick={reset}>Try again</Button>
         <Button variant="outline" asChild>

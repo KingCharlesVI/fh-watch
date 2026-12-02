@@ -10,7 +10,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthCard
       title="Reset your password"
-      description="We'll email you a link to choose a new one. It works for an hour."
+      description="We'll email you a link, valid for an hour."
       footer={<Link href="/login">Back to sign in</Link>}
     >
       <ActionForm action={forgotPassword} submitLabel="Email me a link" className="max-w-none">

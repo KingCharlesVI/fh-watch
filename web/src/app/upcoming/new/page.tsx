@@ -12,7 +12,7 @@ export default async function NewPlannedMatchPage() {
     <div className="space-y-6">
       <PageHeader
         title="Plan a match"
-        description="Set it up as you would on your phone. Fill in what you know; you can change it on the phone later."
+        description="Fill in what you know; you can change it on your phone later."
         back={{ href: "/upcoming", label: "Upcoming" }}
       />
       <Card>

@@ -36,18 +36,18 @@ export function describeEvent(event: MatchEvent, settings: Pick<MatchSettings, "
     case "clock_resume":
       return "Clock restarted";
     case "goal":
-      return event.method === "pc" ? "Goal (penalty corner)" : event.method === "ps" ? "Goal (penalty stroke)" : "Goal";
+      return event.method === "pc" ? "Goal (PC)" : event.method === "ps" ? "Goal (PS)" : "Goal";
     case "card": {
       const color = capitalize(event.color);
       const card = event.shootout ? `${color} card (shootout)` : event.durationSec === undefined ? `${color} card` : `${color} card (${formatDuration(event.durationSec)})`;
       return event.reason ? `${card}: ${CARD_REASONS[event.reason].toLowerCase()}` : card;
     }
     case "card_end":
-      return "Suspension ended";
+      return "Back on";
     case "penalty_corner":
-      return "Penalty corner";
+      return "PC";
     case "penalty_stroke":
-      return event.scored ? "Penalty stroke scored" : "Penalty stroke missed";
+      return event.scored ? "PS scored" : "PS missed";
     case "shootout_attempt":
       return `Shootout round ${event.round}: ${event.forfeit ? "forfeited" : event.scored ? "scored" : "missed"}`;
     case "void":

@@ -39,7 +39,7 @@ export default async function Matches({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Results" description="Every published match, newest first." />
+      <PageHeader title="Results" description="Newest first." />
 
       <div className="flex flex-wrap items-center gap-3">
         <SearchBox action="/matches" label="Find a club or team" placeholder="Find a club or team, e.g. Hawks M1" defaultValue={query} />

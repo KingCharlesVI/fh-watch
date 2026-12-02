@@ -95,9 +95,9 @@ export function StatsCard({ summary }: { summary: MatchSummary }) {
   const { penaltyCorners: pcs, penaltyStrokes: ps } = summary;
   const rows: [string, string | number, string | number][] = [
     // Corners and strokes aren't recorded any more; only older matches have them.
-    ...(pcs.home + pcs.away > 0 ? [["Penalty corners", pcs.home, pcs.away] as [string, number, number]] : []),
+    ...(pcs.home + pcs.away > 0 ? [["PCs", pcs.home, pcs.away] as [string, number, number]] : []),
     ...(ps.home.awarded + ps.away.awarded > 0
-      ? [["Strokes (scored)", `${ps.home.awarded} (${ps.home.scored})`, `${ps.away.awarded} (${ps.away.scored})`] as [string, string, string]]
+      ? [["PS (scored)", `${ps.home.awarded} (${ps.home.scored})`, `${ps.away.awarded} (${ps.away.scored})`] as [string, string, string]]
       : []),
     ["Green cards", summary.cards.home.green, summary.cards.away.green],
     ["Yellow cards", summary.cards.home.yellow, summary.cards.away.yellow],

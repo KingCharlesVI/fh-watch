@@ -27,7 +27,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Search" description="Clubs, teams, competitions, venues and matches." />
+      <PageHeader title="Search" description="Clubs, teams, venues and matches." />
 
       <SearchBox action="/search" label="Search" placeholder="e.g. Hawks M1, Division 2, Banbury Road" defaultValue={q} autoFocus={!q} />
 

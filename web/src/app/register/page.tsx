@@ -18,7 +18,7 @@ export default async function RegisterPage() {
   return (
     <AuthCard
       title="Register as an umpire"
-      description="Upload matches from your watch, correct them and share them."
+      description="Upload, correct and share your matches."
       footer={
         <span className="text-muted-foreground">
           Already registered? <Link href="/login">Sign in</Link>

@@ -175,9 +175,9 @@ func describe(_ m: MatchRecord, _ e: MatchEvent) -> String {
     switch e {
     case let .goal(g): return "Goal " + who(g.team, g.player) + (g.method == .pc ? " (PC)" : g.method == .ps ? " (PS)" : "")
     case let .card(c): return c.color.rawValue.capitalized + " card " + who(c.team, c.player) + (c.reason.flatMap { cardReasonLabels[$0] }.map { ": " + $0.lowercased() } ?? "")
-    case .cardEnd: return "Suspension over"
+    case .cardEnd: return "Back on"
     case let .penaltyCorner(p): return "PC " + t[p.team].name
-    case let .penaltyStroke(p): return "Stroke " + t[p.team].name + (p.scored ? " scored" : " missed")
+    case let .penaltyStroke(p): return "PS " + t[p.team].name + (p.scored ? " scored" : " missed")
     case let .shootoutAttempt(a): return "Shootout " + who(a.team, a.player) + (a.forfeit == true ? " forfeited" : a.scored ? " scored" : " missed")
     case let .periodStart(p): return "Start of \(periodName(p.period, periods))"
     case let .periodEnd(p): return "End of \(periodName(p.period, periods))"

@@ -401,7 +401,7 @@ function UmpiresEditor({ matchId, initialUmpires }: { matchId: string; initialUm
   }
 
   return (
-    <Section title="Umpires" description="Changes here save straight away.">
+    <Section title="Umpires" description="Saves straight away.">
       <div className="space-y-4">
         <p>
           <span className="text-muted-foreground">Umpire 1:</span> {umpires.find((u) => u.slot === 1)?.name ?? "Deleted user"}
@@ -455,7 +455,7 @@ function EventsEditor({ doc, saved, update }: { doc: MatchDocument; saved: Match
   const restore = (e: MatchEvent) => apply(restoreEvent(doc, e.seq));
 
   return (
-    <Section title="Events" description="Cancelling an event keeps it in the record, crossed out, so the watch's original is never lost.">
+    <Section title="Events" description="Cancelled events stay crossed out, so the original is kept.">
       <div className="space-y-6">
         <Table>
           <TableHeader>

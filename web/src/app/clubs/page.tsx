@@ -14,7 +14,7 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
   const clubs = await api<Items<Club>>("/v1/clubs", { query: { q: q?.trim() } });
   return (
     <div className="space-y-6">
-      <PageHeader title="Clubs" description="Every club with teams on FH Match Centre, and their results." />
+      <PageHeader title="Clubs" description="Every club and its results." />
       <SearchBox label="Find a club" placeholder="Find a club" defaultValue={q} />
       {clubs.items.length === 0 ? (
         <Card className="py-10 text-center text-muted-foreground">

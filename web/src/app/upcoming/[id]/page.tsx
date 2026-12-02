@@ -20,7 +20,7 @@ export default async function PlannedMatchPage({ params }: { params: Promise<{ i
     <div className="space-y-6">
       <PageHeader
         title={`${planned.home.name} v ${planned.away.name}`}
-        description="Changes reach your phone next time you open the app, unless it's been sent to the watch already."
+        description="Changes reach your phone next time you open the app, unless it's already on the watch."
         back={{ href: "/upcoming", label: "Upcoming" }}
       />
       <Card>

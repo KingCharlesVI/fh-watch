@@ -196,9 +196,9 @@ fun describe(m: MatchRecord, e: MatchEvent): String {
         is Goal -> "Goal " + who(e.team, e.player) + when (e.method) { GoalMethod.PC -> " (PC)"; GoalMethod.PS -> " (PS)"; else -> "" }
         is Card -> e.color.name.lowercase().replaceFirstChar(Char::uppercase) + " card " + who(e.team, e.player) +
             (e.reason?.let { ": " + CARD_REASON_LABELS.getValue(it).lowercase() } ?: "")
-        is CardEnd -> "Suspension over"
+        is CardEnd -> "Back on"
         is PenaltyCorner -> "PC " + t[e.team].name
-        is PenaltyStroke -> "Stroke " + t[e.team].name + if (e.scored) " scored" else " missed"
+        is PenaltyStroke -> "PS " + t[e.team].name + if (e.scored) " scored" else " missed"
         is ShootoutAttempt -> "Shootout " + who(e.team, e.player) + when { e.forfeit == true -> " forfeited"; e.scored -> " scored"; else -> " missed" }
         is PeriodStart -> "Start of ${periodName(e.period, m.settings.periods)}"
         is PeriodEnd -> "End of ${periodName(e.period, m.settings.periods)}"

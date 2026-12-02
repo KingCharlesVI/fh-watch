@@ -26,7 +26,7 @@ export default async function SupportPage() {
     <div className="space-y-8 py-2">
       <PageHeader
         title="Support"
-        description={`How to get help with ${SITE_NAME}, whether you umpire with it or follow the results.`}
+        description={`Help with ${SITE_NAME}.`}
       />
 
       <div className="grid gap-4 md:grid-cols-2">

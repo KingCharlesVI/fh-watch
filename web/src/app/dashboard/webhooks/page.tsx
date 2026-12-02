@@ -19,7 +19,7 @@ export default async function ClubWebhooksPage() {
     <div className="space-y-6">
       <PageHeader
         title="Webhooks"
-        description={`Send ${club.name}'s results to your own website or another system as soon as they're published.`}
+        description={`Send ${club.name}'s results to your website as they're published.`}
       />
       {hooks.items.map((w, i) => (
         <WebhookCard key={w.id} webhook={w} deliveries={deliveries[i]!.items} />
