@@ -27,7 +27,7 @@ export function describeChanges(before: MatchDocument, after: MatchDocument): st
   changed("Venue", quoted(before.venue), quoted(after.venue));
   changed("Competition", quoted(before.competition), quoted(after.competition));
   if (before.startedAt !== after.startedAt) lines.push("Start time changed");
-  if ((before.endedAt ?? null) !== (after.endedAt ?? null)) lines.push("Final whistle time changed");
+  if ((before.endedAt ?? null) !== (after.endedAt ?? null)) lines.push("End time changed");
   if (JSON.stringify(before.settings) !== JSON.stringify(after.settings)) lines.push("Match format changed");
 
   const scoreA = summarizeMatch(before);

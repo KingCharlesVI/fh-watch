@@ -351,7 +351,7 @@ function Details({ data }: { data: FullMatch }) {
     ...(doc.competition ? [["Competition", doc.competition] as [string, string]] : []),
     ["Format", `${periods} × ${Math.round(periodLengthSec / 60)} min`],
     ["Started", formatTime(doc.startedAt)],
-    ...(doc.endedAt ? [["Final whistle", formatTime(doc.endedAt)] as [string, string]] : []),
+    ...(doc.endedAt ? [["End", formatTime(doc.endedAt)] as [string, string]] : []),
   ];
   return (
     <Section id="details" title="Details">
