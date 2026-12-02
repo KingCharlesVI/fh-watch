@@ -1,3 +1,18 @@
+## [2.2.0-beta.31] - 2026-12-02
+
+### 🚀 Features
+
+- *(web)* Record a match umpired without the watch
+- *(deploy)* Fh tunnel update keeps cloudflared up to date
+- *(deploy)* Fh upgrade updates cloudflared, Node.js and PostgreSQL
+- *(web)* Shorter wording on match pages and across the site
+- *(web)* Call the final whistle "End"
+- Event times run through the whole match
+
+### 🐛 Bug Fixes
+
+- *(deploy)* A build that runs out of memory fails instead of taking the site down
+- *(deploy)* Fh upgrade's summary keeps the end-of-support warning
 ## [2.1.0-beta.30] - 2026-10-31
 
 ### 🐛 Bug Fixes
