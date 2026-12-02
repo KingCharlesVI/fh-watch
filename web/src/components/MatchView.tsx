@@ -247,7 +247,7 @@ function Timeline({ data }: { data: FullMatch }) {
                 {sec.events.map((e) => {
                   const side = "team" in e ? (e.team as Side) : null;
                   const t = side ? doc.teams[side] : null;
-                  const time = e.type === "shootout_attempt" ? `R${e.round}` : inShootout(e) ? "" : eventTime(e, doc.settings).split(" ").at(-1);
+                  const time = e.type === "shootout_attempt" ? `R${e.round}` : inShootout(e) ? "" : eventTime(e, doc.settings);
                   const player = "player" in e && e.player !== undefined ? `#${e.player}` : null;
                   const who = [t?.name, player].filter(Boolean).join(" · ");
                   return (

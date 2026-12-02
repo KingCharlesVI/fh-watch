@@ -424,7 +424,7 @@ describe("history", () => {
     expect(items[2]).toMatchObject({
       revision: 2,
       source: "mobile",
-      changes: ["Venue: none → “Pitch 2”", "Changed: H1 10:00 Goal, Oxford Hawks M1 #9 → H1 10:00 Goal, Oxford Hawks M1 #10"],
+      changes: ["Venue: none → “Pitch 2”", "Changed: 10' Goal, Oxford Hawks M1 #9 → 10' Goal, Oxford Hawks M1 #10"],
       reason: null,
     });
     expect(items[3]).toMatchObject({ revision: 1, source: "watch", changes: [] });

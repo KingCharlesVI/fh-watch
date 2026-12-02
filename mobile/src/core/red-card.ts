@@ -77,7 +77,7 @@ export function draftReport(m: LocalMatch, card: CardEvent, me: ReporterDetails,
 
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
 
-/** When and why the card was given, from the match: "Q3 4:12, physical misconduct", or "Shootout, dissent". */
+/** When and why the card was given, from the match: "34', physical misconduct", or "Shootout, dissent". */
 export function offenceSummary(doc: MatchDocument, card: CardEvent): string {
   const time = card.shootout ? "Shootout" : eventTime(card, doc.settings);
   return card.reason ? `${time}, ${CARD_REASONS[card.reason].toLowerCase()}` : time;

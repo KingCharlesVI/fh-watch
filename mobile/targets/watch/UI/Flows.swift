@@ -96,7 +96,7 @@ struct CardFlow: View {
                 let earlier = cards(m, number)
                 List {
                     Text("#\(number) already has " + earlier.map { c in
-                        "a \(c.color.rawValue) card (\(c.shootout == true ? "shootout" : "\(periodName(c.period, s.periods)) \(formatClock(c.clockMs))"))"
+                        "a \(c.color.rawValue) card (\(c.shootout == true ? "shootout" : matchMinute(c.period, c.clockMs, s)))"
                     }.joined(separator: " and ") + ".")
                     .font(.footnote)
                     ChoiceButton(label: "Continue", color: .brand) { player = number; repeatFor = nil }
@@ -189,17 +189,17 @@ func describe(_ m: MatchRecord, _ e: MatchEvent) -> String {
 }
 
 private func whenText(_ m: MatchRecord, _ e: MatchEvent) -> String {
-    let periods = m.settings.periods
+    let s = m.settings
     switch e {
-    case let .periodStart(x): return "\(periodName(x.period, periods)) \(formatClock(x.clockMs))"
-    case let .periodEnd(x): return "\(periodName(x.period, periods)) \(formatClock(x.clockMs))"
-    case let .clockStop(x): return "\(periodName(x.period, periods)) \(formatClock(x.clockMs))"
-    case let .clockResume(x): return "\(periodName(x.period, periods)) \(formatClock(x.clockMs))"
-    case let .goal(x): return "\(periodName(x.period, periods)) \(formatClock(x.clockMs))"
-    case let .card(x): return x.shootout == true ? "Shootout" : "\(periodName(x.period, periods)) \(formatClock(x.clockMs))"
-    case let .cardEnd(x): return "\(periodName(x.period, periods)) \(formatClock(x.clockMs))"
-    case let .penaltyCorner(x): return "\(periodName(x.period, periods)) \(formatClock(x.clockMs))"
-    case let .penaltyStroke(x): return "\(periodName(x.period, periods)) \(formatClock(x.clockMs))"
+    case let .periodStart(x): return matchMinute(x.period, x.clockMs, s)
+    case let .periodEnd(x): return matchMinute(x.period, x.clockMs, s)
+    case let .clockStop(x): return matchMinute(x.period, x.clockMs, s)
+    case let .clockResume(x): return matchMinute(x.period, x.clockMs, s)
+    case let .goal(x): return matchMinute(x.period, x.clockMs, s)
+    case let .card(x): return x.shootout == true ? "Shootout" : matchMinute(x.period, x.clockMs, s)
+    case let .cardEnd(x): return matchMinute(x.period, x.clockMs, s)
+    case let .penaltyCorner(x): return matchMinute(x.period, x.clockMs, s)
+    case let .penaltyStroke(x): return matchMinute(x.period, x.clockMs, s)
     case let .shootoutAttempt(a): return "Round \(a.round)"
     default: return ""
     }

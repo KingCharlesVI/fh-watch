@@ -27,6 +27,7 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import com.fhmatchcentre.watch.engine.CardReason
+import com.fhmatchcentre.watch.engine.MatchSettings
 import com.fhmatchcentre.watch.engine.Moment
 import com.fhmatchcentre.watch.engine.Side
 import com.fhmatchcentre.watch.engine.Team
@@ -50,6 +51,18 @@ fun periodName(period: Int, periods: Int): String = when (periods) {
     4 -> "Q$period"
     2 -> "H$period"
     else -> "P$period"
+}
+
+/**
+ * The minute of the match, counted through the whole game with breaks left out, as football
+ * counts it: 6:52 into Q1 is 7', 4:50 into Q2 of 15-minute quarters is 20'. Past the end of a
+ * period it reads "15+1'". The same rule as matchMinute in packages/shared/src/describe.ts.
+ */
+fun matchMinute(period: Int, clockMs: Long, settings: MatchSettings): String {
+    val length = settings.periodLengthMs
+    fun minute(ms: Long) = maxOf(1L, (ms + 59_999) / 60_000)
+    val before = (period - 1) * length
+    return if (clockMs > length) "${minute(before + length)}+${minute(clockMs - length)}'" else "${minute(before + clockMs)}'"
 }
 
 fun formatClock(ms: Long): String {

@@ -333,7 +333,7 @@ private fun CardsPage(m: MatchRecord, now: Moment, controller: MatchController, 
                     CardRow(
                         color = when (c.color) { CardColor.GREEN -> CARD_GREEN; CardColor.YELLOW -> CARD_YELLOW; CardColor.RED -> CARD_RED },
                         title = teams[c.team].name + (c.player?.let { " #$it" } ?: ""),
-                        detail = "${periodName(c.period, m.settings.periods)} ${formatClock(c.clockMs)}" + if (c.color == CardColor.RED) " · sent off" else " · served",
+                        detail = matchMinute(c.period, c.clockMs, m.settings) + if (c.color == CardColor.RED) " · sent off" else " · served",
                         reason = c.reason?.let(CARD_REASON_LABELS::getValue),
                         dim = c.color != CardColor.RED,
                     )

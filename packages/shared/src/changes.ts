@@ -4,7 +4,7 @@ import { summarizeMatch } from "./summary.js";
 
 /**
  * What changed from one revision of a match to the next, in plain English, for the match's
- * history: "Score: 2–1 → 2–2", "Added: H2 15:00 Goal, Reading M1 #7". Events are matched by
+ * history: "Score: 2–1 → 2–2", "Added: 50' Goal, Reading M1 #7". Events are matched by
  * `seq`, so a correction to an event (a shirt number, a card's reason) shows as a change to it.
  * Empty if nothing anyone would notice changed.
  */
@@ -68,7 +68,7 @@ const score = (s: ReturnType<typeof summarizeMatch>) => `${s.score.home}–${s.s
 
 const shootout = (s: ReturnType<typeof summarizeMatch>) => (s.shootout ? `${s.shootout.home}–${s.shootout.away}` : "none");
 
-/** "H2 15:00 Goal, Reading M1 #7". */
+/** "50' Goal, Reading M1 #7". */
 function eventLabel(event: MatchEvent, doc: MatchDocument): string {
   const parts = [eventTime(event, doc.settings), describeEvent(event, doc.settings)].filter(Boolean).join(" ");
   const team = "team" in event ? teamName(doc, event.team) : null;

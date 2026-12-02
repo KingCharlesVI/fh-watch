@@ -15,7 +15,7 @@ Open the match on the phone. A **Red card report** card at the top lists each re
 | **League and division** | The match's competition, if set. |
 | **Date of match** | When the match started. |
 | **Your colleague** | The other umpire, if the match lists two and your name is one of them. |
-| **Details of offence** | Begins with the time and reason of the card (e.g. "Red card at Q3 4:12, physical misconduct") and the venue. |
+| **Details of offence** | Begins with the time and reason of the card (e.g. "Red card at 35', physical misconduct") and the venue. |
 
 ## What you add
 

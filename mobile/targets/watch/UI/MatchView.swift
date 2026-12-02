@@ -251,7 +251,7 @@ private struct CardsPage: View {
                     CardRow(
                         color: Color.card(c.color),
                         title: teams[c.team].name + (c.player.map { " #\($0)" } ?? ""),
-                        detail: "\(periodName(c.period, m.settings.periods)) \(formatClock(c.clockMs))" + (c.color == .red ? " · sent off" : " · served"),
+                        detail: matchMinute(c.period, c.clockMs, m.settings) + (c.color == .red ? " · sent off" : " · served"),
                         reason: c.reason.flatMap { cardReasonLabels[$0] },
                         dim: c.color != .red
                     )

@@ -77,7 +77,7 @@ describe("red card reports", () => {
       "Details",
     ]);
     expect(answers.find((a) => a.label === "Date of match")!.value).toBe("19 September 2026");
-    expect(answers.at(-1)!.value).toBe("Red card at H2 20:00, physical misconduct. Venue: Iffley Road.\n\nStruck an opponent with the stick.");
+    expect(answers.at(-1)!.value).toBe("Red card at 55', physical misconduct. Venue: Iffley Road.\n\nStruck an opponent with the stick.");
     expect(missingAnswers(answers).map((a) => a.label)).toEqual(["Name", "Name of offender", "Over or under 18", "Club", "Area"]);
     expect(reportText(answers)).toContain("OFFENDER AND CLUB\nName of offender: (not given)\nShirt number: 14");
   });

@@ -1,5 +1,4 @@
 import type { CardReason, MatchEvent, MatchSettings } from "./schema.js";
-import { formatClock } from "./summary.js";
 
 /** "Q2" for quarters, "H1"/"H2" for halves, "P3" otherwise. */
 export function periodLabel(periods: number, period: number): string {
@@ -57,10 +56,23 @@ export function describeEvent(event: MatchEvent, settings: Pick<MatchSettings, "
   }
 }
 
-/** "Q2 6:52", "SO" for shootout attempts and cards, "" for untimed events. */
-export function eventTime(event: MatchEvent, settings: Pick<MatchSettings, "periods">): string {
+/**
+ * The minute of the match a moment falls in, counted through the whole game with breaks left out,
+ * as football counts it: 0:00–1:00 is 1', 6:52 is 7', and 4:50 into the second of four 15-minute
+ * quarters is 20'. A clock run past the end of its period reads "15+1'", so it never looks like
+ * the next period's minutes.
+ */
+export function matchMinute(period: number, clockMs: number, settings: Pick<MatchSettings, "periodLengthSec">): string {
+  const lengthMs = settings.periodLengthSec * 1000;
+  const minute = (ms: number) => Math.max(1, Math.ceil(ms / 60_000));
+  const before = (period - 1) * lengthMs;
+  if (clockMs > lengthMs) return `${minute(before + lengthMs)}+${minute(clockMs - lengthMs)}'`;
+  return `${minute(before + clockMs)}'`;
+}
+
+/** "20'" (see matchMinute), "SO" for shootout attempts and cards, "" for untimed events. */
+export function eventTime(event: MatchEvent, settings: Pick<MatchSettings, "periods" | "periodLengthSec">): string {
   if (event.type === "shootout_attempt" || (event.type === "card" && event.shootout)) return "SO";
   if (!("period" in event) || event.period === undefined) return "";
-  const period = periodLabel(settings.periods, event.period);
-  return "clockMs" in event && event.clockMs !== undefined ? `${period} ${formatClock(event.clockMs)}` : period;
+  return "clockMs" in event && event.clockMs !== undefined ? matchMinute(event.period, event.clockMs, settings) : periodLabel(settings.periods, event.period);
 }

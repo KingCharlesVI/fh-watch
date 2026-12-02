@@ -18,7 +18,7 @@ Register with your email address, in the phone app (**Create an account** on the
 3. The match is a **draft** on the website: only you and your colleague can see it. **Publish** it from the phone or the website when you're happy with it: nothing is published until you do.
 4. **Share** a published match with a link or QR code.
 
-Both umpires on a match can edit it; the website keeps every revision. A match's **History**, at the bottom of its page, shows each change: who made it, when, from which app, and what changed (`Score: 2–1 → 2–2`, `Added: H2 15:00 Goal, Reading M1 #7`), as well as when it was published or unpublished.
+Both umpires on a match can edit it; the website keeps every revision. A match's **History**, at the bottom of its page, shows each change: who made it, when, from which app, and what changed (`Score: 2–1 → 2–2`, `Added: 50' Goal, Reading M1 #7`), as well as when it was published or unpublished.
 
 Once you're signed in, the top of the page has a menu for each part of the site you look after: **Umpiring**, **Club** and **Admin**, as your account allows. On a phone they're all under the ☰ menu. Under **Umpiring**:
 

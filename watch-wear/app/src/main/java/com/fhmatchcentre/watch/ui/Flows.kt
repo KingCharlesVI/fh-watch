@@ -130,7 +130,7 @@ fun CardFlow(controller: MatchController, onDone: () -> Unit) {
                 item {
                     Text(
                         "#$number already has " + earlier.joinToString(" and ") { c ->
-                            "a " + c.color.name.lowercase() + " card (" + (if (c.shootout == true) "shootout" else periodName(c.period, s.periods) + " " + formatClock(c.clockMs)) + ")"
+                            "a " + c.color.name.lowercase() + " card (" + (if (c.shootout == true) "shootout" else matchMinute(c.period, c.clockMs, s)) + ")"
                         } + ".",
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center,
@@ -211,7 +211,7 @@ fun describe(m: MatchRecord, e: MatchEvent): String {
 
 private fun whenText(m: MatchRecord, e: MatchEvent): String = when (e) {
     is Card if e.shootout == true -> "Shootout"
-    is Timed -> "${periodName(e.period, m.settings.periods)} ${formatClock(e.clockMs)}"
+    is Timed -> matchMinute(e.period, e.clockMs, m.settings)
     is ShootoutAttempt -> "Round ${e.round}"
     else -> ""
 }

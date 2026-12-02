@@ -59,6 +59,16 @@ func periodName(_ period: Int, _ periods: Int) -> String {
     }
 }
 
+/// The minute of the match, counted through the whole game with breaks left out, as football
+/// counts it: 6:52 into Q1 is 7', 4:50 into Q2 of 15-minute quarters is 20'. Past the end of a
+/// period it reads "15+1'". The same rule as matchMinute in packages/shared/src/describe.ts.
+func matchMinute(_ period: Int, _ clockMs: Int64, _ settings: MatchSettings) -> String {
+    let length = settings.periodLengthMs
+    func minute(_ ms: Int64) -> Int64 { max(1, (ms + 59_999) / 60_000) }
+    let before = Int64(period - 1) * length
+    return clockMs > length ? "\(minute(before + length))+\(minute(clockMs - length))'" : "\(minute(before + clockMs))'"
+}
+
 func formatClock(_ ms: Int64) -> String {
     let totalSec = (max(ms, 0) + 999) / 1000
     // Not String(format: "%d") with Int64s: on 32-bit watches (arm64_32) the seconds read as 0.

@@ -30,21 +30,21 @@ describe("describeChanges", () => {
     const after = addEvent(before, { type: "goal", team: "away", player: 7, period: 4, clockMs: 900000 });
     const lines = describeChanges(before, after);
     expect(lines[0]).toMatch(/^Score: \d+–\d+ → \d+–\d+$/);
-    expect(lines.at(-1)).toBe("Added: Q4 15:00 Goal, Reading M1 #7");
+    expect(lines.at(-1)).toBe("Added: 60' Goal, Reading M1 #7");
   });
 
   it("shows a cancelled goal, and the goal again when it's restored", () => {
     const before = leagueMatch();
     const cancelled = cancelEvent(before, 2, new Set(before.events.map((e) => e.seq)));
-    expect(describeChanges(before, cancelled)).toContain("Cancelled: Q1 6:52 Goal, Oxford Hawks M1 #9");
-    expect(describeChanges(cancelled, restoreEvent(cancelled, 2))).toContain("Restored: Q1 6:52 Goal, Oxford Hawks M1 #9");
+    expect(describeChanges(before, cancelled)).toContain("Cancelled: 7' Goal, Oxford Hawks M1 #9");
+    expect(describeChanges(cancelled, restoreEvent(cancelled, 2))).toContain("Restored: 7' Goal, Oxford Hawks M1 #9");
   });
 
   it("shows a corrected shirt number or card reason as a change to the event", () => {
     const before = leagueMatch();
-    expect(describeChanges(before, setEventPlayer(before, 2, 10))).toEqual(["Changed: Q1 6:52 Goal, Oxford Hawks M1 #9 → Q1 6:52 Goal, Oxford Hawks M1 #10"]);
+    expect(describeChanges(before, setEventPlayer(before, 2, 10))).toEqual(["Changed: 7' Goal, Oxford Hawks M1 #9 → 7' Goal, Oxford Hawks M1 #10"]);
     expect(describeChanges(before, setCardReason(before, 3, "dissent"))).toEqual([
-      "Changed: Q1 8:50 Yellow card (5 min), Reading M1 #4 → Q1 8:50 Yellow card (5 min): dissent, Reading M1 #4",
+      "Changed: 9' Yellow card (5 min), Reading M1 #4 → 9' Yellow card (5 min): dissent, Reading M1 #4",
     ]);
   });
 });

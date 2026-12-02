@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CARD_REASONS, describeEvent, eventTime, formatDuration, periodLabel } from "../src/describe.js";
+import { CARD_REASONS, describeEvent, eventTime, formatDuration, matchMinute, periodLabel } from "../src/describe.js";
 import { leagueMatch, shootoutMatch } from "./fixtures.js";
 
 describe("periodLabel", () => {
@@ -9,6 +9,22 @@ describe("periodLabel", () => {
     [3, 3, "P3"],
   ])("%i periods, period %i → %s", (periods, period, label) => {
     expect(periodLabel(periods, period)).toBe(label);
+  });
+});
+
+describe("matchMinute", () => {
+  const halves = { periodLengthSec: 35 * 60 };
+  it.each([
+    [1, 0, "1'"],
+    [1, 60_000, "1'"],
+    [1, 61_000, "2'"],
+    [1, 35 * 60_000, "35'"],
+    [2, 0, "35'"],
+    [2, 27 * 60_000 + 30_000, "63'"],
+    [1, 35 * 60_000 + 20_000, "35+1'"],
+    [2, 37 * 60_000 + 1_000, "70+3'"],
+  ])("period %i at %i ms → %s", (period, clockMs, text) => {
+    expect(matchMinute(period, clockMs, halves)).toBe(text);
   });
 });
 
@@ -24,29 +40,29 @@ describe("describeEvent and eventTime", () => {
     const m = leagueMatch();
     const lines = m.events.map((e) => `${eventTime(e, m.settings)} | ${describeEvent(e, m.settings)}`);
     expect(lines).toEqual([
-      "Q1 0:00 | Start of Q1",
-      "Q1 6:52 | Goal",
-      "Q1 8:50 | Yellow card (5 min)",
-      "Q1 10:01 | PC",
-      "Q1 10:05 | Goal (PC)",
-      "Q1 13:50 | Back on",
-      "Q1 15:00 | End of Q1",
-      "Q2 0:00 | Start of Q2",
-      "Q2 2:00 | Clock stopped (injury)",
-      "Q2 2:00 | Clock restarted",
-      "Q2 4:50 | Goal",
-      "Q2 4:56 | Cancelled event 11",
-      "Q2 8:20 | PS scored",
-      "Q2 8:20 | Goal (PS)",
-      "Q2 10:00 | Green card (2 min)",
-      "Q2 12:00 | Back on",
-      "Q2 15:00 | End of Q2",
-      "Q3 0:00 | Start of Q3",
-      "Q3 3:20 | Red card",
-      "Q3 15:00 | End of Q3",
-      "Q4 0:00 | Start of Q4",
-      "Q4 1:40 | PC",
-      "Q4 15:00 | End of Q4",
+      "1' | Start of Q1",
+      "7' | Goal",
+      "9' | Yellow card (5 min)",
+      "11' | PC",
+      "11' | Goal (PC)",
+      "14' | Back on",
+      "15' | End of Q1",
+      "15' | Start of Q2",
+      "17' | Clock stopped (injury)",
+      "17' | Clock restarted",
+      "20' | Goal",
+      "20' | Cancelled event 11",
+      "24' | PS scored",
+      "24' | Goal (PS)",
+      "25' | Green card (2 min)",
+      "27' | Back on",
+      "30' | End of Q2",
+      "30' | Start of Q3",
+      "34' | Red card",
+      "45' | End of Q3",
+      "45' | Start of Q4",
+      "47' | PC",
+      "60' | End of Q4",
       " | Floodlights on pitch 1 failed briefly at half time.",
     ]);
   });
