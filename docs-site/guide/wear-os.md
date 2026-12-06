@@ -70,6 +70,8 @@ The score and a **+1** button for each team. Then:
 
 A stroke goal also records the stroke. For ten seconds afterwards an **Undo** button takes it back.
 
+The goals so far are listed under the **+1** buttons, newest first. To take one back later, because it was entered by mistake or disallowed after all, tap it and confirm. It comes off the score but stays in **Events**, struck through. Cancelling a stroke goal cancels its stroke too.
+
 ### Cards
 
 Tap **+**, then:

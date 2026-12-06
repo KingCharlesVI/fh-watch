@@ -50,6 +50,8 @@ import com.fhmatchcentre.watch.Services
 import com.fhmatchcentre.watch.engine.Card
 import com.fhmatchcentre.watch.engine.CardColor
 import com.fhmatchcentre.watch.engine.ClockState
+import com.fhmatchcentre.watch.engine.Goal
+import com.fhmatchcentre.watch.engine.GoalMethod
 import com.fhmatchcentre.watch.engine.MatchRecord
 import com.fhmatchcentre.watch.engine.Moment
 import com.fhmatchcentre.watch.engine.Phase
@@ -66,6 +68,7 @@ import com.fhmatchcentre.watch.engine.score
 import com.fhmatchcentre.watch.engine.startShootout
 import com.fhmatchcentre.watch.engine.suspensions
 import com.fhmatchcentre.watch.engine.toggleClock
+import com.fhmatchcentre.watch.engine.undo
 import com.fhmatchcentre.watch.match.MatchController
 import com.fhmatchcentre.watch.match.moment
 import kotlinx.coroutines.delay
@@ -367,6 +370,8 @@ private fun GoalsPage(m: MatchRecord, now: Moment, controller: MatchController, 
     val undo by controller.undoOffer.collectAsStateWithLifecycle()
     val playing = m.clock.phase == Phase.PLAYING
     val teams = m.document.teams
+    val goals = m.activeEvents().filterIsInstance<Goal>().reversed()
+    var cancel by remember { mutableStateOf<Goal?>(null) }
     ListScreen(title = null, fromTop = true) {
         item { PageTitle("Goals") }
         item { MiniScore(m, fontSize = 34) }
@@ -385,8 +390,41 @@ private fun GoalsPage(m: MatchRecord, now: Moment, controller: MatchController, 
                 { mod -> TeamActionButton(teams.away.color, "+1", mod, playing, big = true) { onGoal(Side.AWAY) } },
             )
         }
+        // The goals so far, newest first. Tapping one cancels it: entered by mistake, or disallowed after all.
+        goals.forEach { g ->
+            item {
+                Button(
+                    onClick = { cancel = g },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.filledTonalButtonColors(),
+                    icon = { Box(Modifier.size(12.dp).background(parseColor(teams[g.team].color), CircleShape)) },
+                    label = { Text(goalScorer(m, g), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    secondaryLabel = { Text(goalDetail(m, g), fontSize = 12.sp, style = TABULAR) },
+                )
+            }
+        }
     }
+    val target = cancel
+    AlertDialog(
+        visible = target != null,
+        onDismissRequest = { cancel = null },
+        title = { Text("Cancel this goal?") },
+        text = { Text(target?.let { goalScorer(m, it) + ", " + goalDetail(m, it) } ?: "") },
+        confirmButton = {
+            AlertDialogDefaults.ConfirmButton(onClick = {
+                val seq = target!!.seq
+                cancel = null
+                controller.perform { undo(seq, it) }
+            })
+        },
+        dismissButton = { AlertDialogDefaults.DismissButton(onClick = { cancel = null }) },
+    )
 }
+
+private fun goalScorer(m: MatchRecord, g: Goal) = m.document.teams[g.team].name + (g.player?.let { " #$it" } ?: "")
+
+private fun goalDetail(m: MatchRecord, g: Goal) =
+    matchMinute(g.period, g.clockMs, m.settings) + when (g.method) { GoalMethod.PC -> " · PC"; GoalMethod.PS -> " · PS"; else -> "" }
 
 @Composable
 private fun TeamActionButton(color: String, label: String, modifier: Modifier, enabled: Boolean, big: Boolean, onClick: () -> Unit) {
