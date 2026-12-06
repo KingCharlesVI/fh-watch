@@ -174,10 +174,12 @@ private struct GoalsPage: View {
     let m: MatchRecord
     let now: Moment
     @Binding var path: [Route]
+    @State private var cancel: Goal?
 
     var body: some View {
         let playing = m.clock.phase == .playing
         let teams = m.document.teams
+        let goals = m.activeEvents.compactMap { if case let .goal(g) = $0 { return g } else { return nil } }.reversed()
         ScrollView {
             VStack(spacing: 6) {
                 Text("Goals").font(.footnote).foregroundStyle(Color.muted)
@@ -193,8 +195,36 @@ private struct GoalsPage: View {
                     plusOne(teams.home, .home, enabled: playing)
                     plusOne(teams.away, .away, enabled: playing)
                 }
+                // The goals so far, newest first. Tapping one cancels it: entered by mistake, or disallowed after all.
+                ForEach(Array(goals), id: \.seq) { g in
+                    Button { cancel = g } label: {
+                        HStack(spacing: 8) {
+                            Circle().fill(Color(hex: teams[g.team].color)).frame(width: 10, height: 10)
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(scorer(g)).font(.footnote).lineLimit(1)
+                                Text(detail(g)).font(.caption2.monospacedDigit()).foregroundStyle(Color.muted)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
             }
         }
+        .alert("Cancel this goal?", isPresented: Binding(get: { cancel != nil }, set: { if !$0 { cancel = nil } })) {
+            Button("Cancel it", role: .destructive) {
+                if let seq = cancel?.seq { controller.perform { try $0.undo(seq: seq, now: $1) } }
+                cancel = nil
+            }
+            Button("Keep", role: .cancel) { cancel = nil }
+        } message: {
+            Text(cancel.map { scorer($0) + ", " + detail($0) } ?? "")
+        }
+    }
+
+    private func scorer(_ g: Goal) -> String { m.document.teams[g.team].name + (g.player.map { " #\($0)" } ?? "") }
+
+    private func detail(_ g: Goal) -> String {
+        matchMinute(g.period, g.clockMs, m.settings) + (g.method == .pc ? " · PC" : g.method == .ps ? " · PS" : "")
     }
 
     private func plusOne(_ team: Team, _ side: Side, enabled: Bool) -> some View {
