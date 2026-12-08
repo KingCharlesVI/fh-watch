@@ -88,7 +88,7 @@ const env = {
 
 function run(cwd, cmd, cmdArgs, extraEnv = {}) {
   const runEnv = { ...env, ...extraEnv };
-  // gradlew.bat and npx are .cmd/.bat files on Windows, which only start through a shell.
+  // gradlew.bat is a .bat file on Windows, which only starts through a shell.
   const r = WIN
     ? spawnSync([cmd, ...cmdArgs].map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(" "), { cwd, env: runEnv, stdio: "inherit", shell: true })
     : spawnSync(cmd, cmdArgs, { cwd, env: runEnv, stdio: "inherit" });
@@ -97,6 +97,11 @@ function run(cwd, cmd, cmdArgs, extraEnv = {}) {
 
 /** The project's Gradle wrapper, by full path (Command Prompt doesn't always look in the working folder). */
 const gradlew = (dir) => join(dir, WIN ? "gradlew.bat" : "gradlew");
+
+// Expo's CLI, run with this Node rather than through npx: npx starts the expo.CMD launcher by a quoted
+// name, and Command Prompt then resolves the launcher's own folder to the working folder, so it looks
+// for the CLI in the wrong place. node_modules is hoisted to the root (see .npmrc).
+const expo = (cliArgs) => [join(ROOT, "node_modules", "expo", "bin", "cli"), ...cliArgs];
 
 const out = join(ROOT, "dist", "play");
 mkdirSync(out, { recursive: true });
@@ -119,12 +124,12 @@ if (buildPhone) {
   // channel are current. The bundle is Google Play's; the APK is the GitHub build, which can install
   // its own updates (plugins/with-github-channel.js), so the two are built apart.
   say(`Phone app ${tag} (${stage}) for Google Play`);
-  run(mobile, WIN ? "npx.cmd" : "npx", ["expo", "prebuild", "--platform", "android", "--no-install"], { EXPO_PUBLIC_CHANNEL: "play" });
+  run(mobile, process.execPath, expo(["prebuild", "--platform", "android", "--no-install"]), { EXPO_PUBLIC_CHANNEL: "play" });
   run(android, gradlew(android), ["--quiet", ":app:bundleRelease"], { EXPO_PUBLIC_CHANNEL: "play" });
   keep(join(outputs(android), "bundle", "release", "app-release.aab"), `${name}.aab`, `   (version code ${release.build})`);
   if (apk) {
     say(`Phone app ${tag} (${stage}) for GitHub`);
-    run(mobile, WIN ? "npx.cmd" : "npx", ["expo", "prebuild", "--platform", "android", "--no-install"], { EXPO_PUBLIC_CHANNEL: "github" });
+    run(mobile, process.execPath, expo(["prebuild", "--platform", "android", "--no-install"]), { EXPO_PUBLIC_CHANNEL: "github" });
     run(android, gradlew(android), ["--quiet", ":app:assembleRelease"], { EXPO_PUBLIC_CHANNEL: "github" });
     keep(join(outputs(android), "apk", "release", "app-release.apk"), `${name}.apk`);
   }
