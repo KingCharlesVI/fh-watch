@@ -1,3 +1,13 @@
+## [2.2.0-beta.32] - 2026-12-08
+
+### 🚀 Features
+
+- *(wear)* Cancel a goal from the Goals page
+- *(watch)* Cancel a goal from the Goals page
+
+### ⚙️ Miscellaneous Tasks
+
+- *(release)* V2.2.0-beta.31
 ## [2.2.0-beta.31] - 2026-12-06
 
 ### 🚀 Features
