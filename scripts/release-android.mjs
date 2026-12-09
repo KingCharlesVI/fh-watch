@@ -123,6 +123,12 @@ if (buildPhone) {
   // Each prebuild regenerates android/ from app.config.ts, so the version, plugins, signing and
   // channel are current. The bundle is Google Play's; the APK is the GitHub build, which can install
   // its own updates (plugins/with-github-channel.js), so the two are built apart.
+  // The app bundles packages/shared from its build, which is gitignored and otherwise only made by
+  // pnpm install or pnpm dev, so an old one would ship. Compiled with this Node, as Expo is above.
+  say("Compiling packages/shared");
+  const shared = join(ROOT, "packages", "shared");
+  run(shared, process.execPath, [join(ROOT, "node_modules", "typescript", "bin", "tsc"), "-p", join(shared, "tsconfig.build.json")]);
+
   say(`Phone app ${tag} (${stage}) for Google Play`);
   run(mobile, process.execPath, expo(["prebuild", "--platform", "android", "--no-install"]), { EXPO_PUBLIC_CHANNEL: "play" });
   run(android, gradlew(android), ["--quiet", ":app:bundleRelease"], { EXPO_PUBLIC_CHANNEL: "play" });
