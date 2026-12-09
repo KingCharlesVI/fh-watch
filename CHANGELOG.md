@@ -1,3 +1,14 @@
+## [2.2.0-beta.33] - 2026-12-09
+
+### 🚀 Features
+
+- *(phone)* Pre-match checklist on upcoming matches
+- *(phone)* Pre-match briefing topics, and the checklist opens only when tapped
+
+### 🐛 Bug Fixes
+
+- *(phone)* Test red card times against the shared package's source
+- *(scripts)* Compile the shared package before building the Android phone app
 ## [2.2.0-beta.32] - 2026-12-08
 
 ### 🚀 Features
