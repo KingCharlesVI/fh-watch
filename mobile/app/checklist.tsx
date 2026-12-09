@@ -47,7 +47,10 @@ function Section({ section, title }: { section: ChecklistSection; title: string 
         <List>
           {items.map((item) => (
             <View key={item.id} style={{ flexDirection: "row", alignItems: "center", gap: space.sm, paddingLeft: space.md }}>
-              <Text style={{ flex: 1, fontSize: 15, paddingVertical: space.md }}>{item.text}</Text>
+              <View style={{ flex: 1, gap: 2, paddingVertical: space.md }}>
+                <Text style={{ fontSize: 15 }}>{item.text}</Text>
+                {item.detail && <T variant="small">{item.detail}</T>}
+              </View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Remove ${item.text}`}

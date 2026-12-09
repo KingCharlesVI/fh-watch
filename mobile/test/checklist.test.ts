@@ -24,6 +24,14 @@ describe("readChecklist", () => {
     const saved = JSON.stringify([{ id: "a", section: "do", text: "Spare whistle" }, { id: "b", section: "other", text: "?" }, null]);
     expect(readChecklist(saved)).toEqual([{ id: "a", section: "do", text: "Spare whistle" }]);
   });
+
+  it("keeps an item's detail, and skips one whose detail isn't text", () => {
+    const saved = JSON.stringify([
+      { id: "a", section: "talk", text: "Aerials", detail: "One up, one down" },
+      { id: "b", section: "talk", text: "Side", detail: 3 },
+    ]);
+    expect(readChecklist(saved)).toEqual([{ id: "a", section: "talk", text: "Aerials", detail: "One up, one down" }]);
+  });
 });
 
 describe("checklistProgress", () => {

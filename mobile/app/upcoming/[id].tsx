@@ -6,7 +6,7 @@ import { Alert, View } from "react-native";
 import { ONLINE } from "@/config";
 import { isPlannedUpcoming } from "@/core/planned";
 import { LAST_SETUP_KEY, type WatchSetup, readSavedSetup, setupErrors, setupMessage } from "@/core/setup";
-import { type UpcomingMatch, isoDay } from "@/core/upcoming";
+import type { UpcomingMatch } from "@/core/upcoming";
 import { ChecklistCard } from "@/features/checklist-card";
 import { SetupForm } from "@/features/setup-form";
 import { WhenFields } from "@/features/when-fields";
@@ -111,7 +111,7 @@ export default function UpcomingMatchScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title }} />
-      {!isNew && <ChecklistCard matchId={draft.id} colleague={draft.colleague?.displayName} matchDay={draft.date === isoDay(new Date())} />}
+      {!isNew && <ChecklistCard matchId={draft.id} colleague={draft.colleague?.displayName} />}
 
       <Card title="When">
         <WhenFields when={draft} onChange={(change) => setDraft({ ...draft, ...change })} />

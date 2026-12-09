@@ -11,6 +11,8 @@ export interface ChecklistItem {
   id: string;
   section: ChecklistSection;
   text: string;
+  /** What it covers, under the item in smaller type. */
+  detail?: string;
 }
 
 export const DEFAULT_CHECKLIST: readonly ChecklistItem[] = [
@@ -20,12 +22,37 @@ export const DEFAULT_CHECKLIST: readonly ChecklistItem[] = [
   { id: "pitch", section: "do", text: "Pitch checked: goals, nets, lines, flags" },
   { id: "captains", section: "do", text: "Captains met: colours, team sheets, toss" },
   { id: "kit", section: "do", text: "Keepers' kit and jewellery checked" },
-  { id: "halves", section: "talk", text: "Who takes which half" },
-  { id: "time", section: "talk", text: "Who keeps time, and the signal to stop the clock" },
-  { id: "cover", section: "talk", text: "Cover in the middle and the far side of the circle" },
-  { id: "signals", section: "talk", text: "Signals for help and for \"I didn't see it\"" },
-  { id: "corners", section: "talk", text: "Penalty corners: where each of us stands" },
-  { id: "cards-talk", section: "talk", text: "Advantage, dangerous play and cards: one standard" },
+  { id: "side", section: "talk", text: "Side", detail: "Stronger team's attack in the 1st vs. 2nd half; table and coaches vs. fans" },
+  { id: "time-in-out", section: "talk", text: "Time in and out", detail: "End of half, cards (especially green), injuries" },
+  { id: "support-ps", section: "talk", text: "Support at a penalty stroke", detail: "Positioning, the ball crossing the line" },
+  {
+    id: "support-pc",
+    section: "talk",
+    text: "Support at a penalty corner",
+    detail:
+      "Positioning, looking for help, signalling the help, asking for a consultation, unsighted decisions, angle of the shot, height of a ball striking a runner, third-party obstruction, sliding attackers",
+  },
+  { id: "support-23", section: "talk", text: "Support in the 23m area", detail: "Upgrades, trading on the rectangle of responsibility, unsighted decisions" },
+  {
+    id: "areas",
+    section: "talk",
+    text: "Sharing and trading areas of responsibility",
+    detail: "Frontside vs. backside of the play rectangle, towards and away from the circle, middle of the pitch, helping across the pitch, sidelines at centre",
+  },
+  { id: "communication", section: "talk", text: "Communication", detail: "Advantage, play on, nothing" },
+  { id: "aerials", section: "talk", text: "Aerials", detail: "One up, one down for long balls; a dual decision for short or angled passes" },
+  {
+    id: "management",
+    section: "talk",
+    text: "Management",
+    detail: "Cards and the control elevator, going back after advantage, confirming next steps in the neutral zone vs. upgrades",
+  },
+  {
+    id: "other",
+    section: "talk",
+    text: "Other issues",
+    detail: "Extra time, coin toss, ball people, pitch run-off, watering, temper of the game, significance, team histories",
+  },
 ];
 
 /** The saved list, or the defaults if it's never been changed or can't be read. */
@@ -36,7 +63,9 @@ export function readChecklist(saved: string | null | undefined): ChecklistItem[]
     if (!Array.isArray(parsed)) return [...DEFAULT_CHECKLIST];
     return parsed.filter(
       (i): i is ChecklistItem =>
-        typeof i === "object" && i !== null && typeof i.id === "string" && typeof i.text === "string" && (i.section === "do" || i.section === "talk"),
+        typeof i === "object" && i !== null && typeof i.id === "string" && typeof i.text === "string" &&
+        (i.section === "do" || i.section === "talk") &&
+        (i.detail === undefined || typeof i.detail === "string"),
     );
   } catch {
     return [...DEFAULT_CHECKLIST];

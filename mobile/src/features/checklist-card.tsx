@@ -8,12 +8,12 @@ import { radius, space, useColors } from "@/ui/theme";
 
 /**
  * The pre-match checklist on an upcoming match: what to do at the ground, then what to
- * agree with the other umpire. Folded away until it's wanted, open on the day itself.
+ * agree with the other umpire. Folded away until it's opened.
  */
-export function ChecklistCard({ matchId, colleague, matchDay }: { matchId: string; colleague?: string; matchDay: boolean }) {
+export function ChecklistCard({ matchId, colleague }: { matchId: string; colleague?: string }) {
   const c = useColors();
   const state = useChecklist();
-  const [open, setOpen] = useState(matchDay);
+  const [open, setOpen] = useState(false);
   if (!state) return null;
 
   const ticked = state.ticks[matchId]?.ids ?? [];
@@ -70,7 +70,10 @@ function Tick({ item, done, onPress }: { item: ChecklistItem; done: boolean; onP
   return (
     <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: done }} onPress={onPress} style={styles.tick}>
       <Ionicons name={done ? "checkbox" : "square-outline"} size={22} color={done ? c.primary : c.muted} />
-      <Text style={{ flex: 1, fontSize: 15, color: done ? c.muted : c.text, textDecorationLine: done ? "line-through" : "none" }}>{item.text}</Text>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ fontSize: 15, color: done ? c.muted : c.text, textDecorationLine: done ? "line-through" : "none" }}>{item.text}</Text>
+        {item.detail && <T variant="small">{item.detail}</T>}
+      </View>
     </Pressable>
   );
 }
@@ -78,5 +81,5 @@ function Tick({ item, done, onPress }: { item: ChecklistItem; done: boolean; onP
 const styles = StyleSheet.create({
   card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   header: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  tick: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: 7 },
+  tick: { flexDirection: "row", alignItems: "flex-start", gap: space.md, paddingVertical: 7 },
 });
