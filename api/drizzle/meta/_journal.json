@@ -162,6 +162,13 @@
       "when": 1797291781293,
       "tag": "0022_match_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797291783219,
+      "tag": "0023_dugout_display",
+      "breakpoints": true
     }
   ]
 }

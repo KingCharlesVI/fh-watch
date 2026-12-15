@@ -22,6 +22,8 @@ export type {
   Match,
   MatchHistoryEntry,
   MatchReview,
+  LiveDisplay,
+  LiveFeed,
   MatchSide,
   Page,
   PlannedMatch,

@@ -19,9 +19,12 @@ import com.fhmatchcentre.watch.engine.Phase
 import com.fhmatchcentre.watch.engine.ShootoutAttempt
 import com.fhmatchcentre.watch.engine.Teams
 import com.fhmatchcentre.watch.engine.isUndoable
+import com.fhmatchcentre.watch.engine.liveState
+import com.fhmatchcentre.watch.engine.toJson
 import com.fhmatchcentre.watch.engine.tick
 import com.fhmatchcentre.watch.engine.undo
 import com.fhmatchcentre.watch.fitness.FitnessTracker
+import com.fhmatchcentre.watch.sync.LiveSender
 import com.fhmatchcentre.watch.sync.WatchSync
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -30,6 +33,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -78,6 +82,26 @@ class MatchController(
     val refused: SharedFlow<String> = _refused
 
     fun now(): Moment = moment(context)
+
+    private val live = LiveSender(context)
+
+    init {
+        // The dugout display: the match as it stands, to the API, as soon as it changes and
+        // every so often besides, so the display catches up after a dropout. A new state cancels
+        // the wait (and a request still going), so each change goes at once. With the display
+        // off, this only looks at the phone's settings now and then.
+        scope.launch {
+            active.collectLatest { record ->
+                if (record == null) return@collectLatest
+                while (true) delay(if (sendLive(record) == LiveSender.Result.RETRY) LIVE_RETRY_MS else LIVE_EVERY_MS)
+            }
+        }
+    }
+
+    private suspend fun sendLive(record: MatchRecord): LiveSender.Result =
+        runCatching { live.send(record.id, record.liveState(now()).toJson()) }
+            .onFailure { Log.w(WatchSync.TAG, "Couldn't send the match to the dugout display", it) }
+            .getOrDefault(LiveSender.Result.RETRY)
 
     private val _shootoutTimer = MutableStateFlow<Long?>(null)
     private var shootoutTimerJob: Job? = null
@@ -196,6 +220,11 @@ class MatchController(
         _undo.value = null
         _finished.tryEmit(record.id)
         scope.launch {
+            // The final whistle, for the display: the match stops being active, so nothing else sends it.
+            if (sendLive(record) == LiveSender.Result.RETRY) {
+                delay(LIVE_RETRY_MS)
+                sendLive(record)
+            }
             val workout = fitness.finish(record.id)
             try {
                 sync.send(record.document, workout)
@@ -208,6 +237,12 @@ class MatchController(
 
     companion object {
         const val UNDO_WINDOW_MS = 10_000L
+
+        /** How often the match goes to the dugout display when nothing has changed. */
+        const val LIVE_EVERY_MS = 30_000L
+
+        /** How soon to try again when the display's server couldn't be reached. */
+        const val LIVE_RETRY_MS = 5_000L
 
         /** How long a shoot-out lasts (FIH). */
         const val SHOOTOUT_MS = 8_000L

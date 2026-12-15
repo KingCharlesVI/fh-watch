@@ -9,6 +9,7 @@ import { useAppointmentSync } from "@/state/appointments";
 import { AuthProvider, useAuth } from "@/state/auth";
 import { ONLINE } from "@/config";
 import { useSyncTriggers, useUploadReminders, useWatchInbox } from "@/state/sync";
+import { useLiveConfigSync } from "@/services/live";
 import { useUpdateChecks } from "@/state/updates";
 import { takeNewEntries } from "@/state/whats-new";
 import { useHeaderOptions } from "@/ui/header";
@@ -41,6 +42,7 @@ function Navigator() {
   const open = !ONLINE || signedIn;
   useWatchInbox(open);
   useSyncTriggers(ONLINE && signedIn);
+  useLiveConfigSync(ONLINE && signedIn);
   useUploadReminders(ONLINE && signedIn);
   useAppointmentSync(ONLINE && signedIn);
   useUpdateChecks();
@@ -89,6 +91,7 @@ function Navigator() {
         <Stack.Screen name="checklist" options={{ title: "Pre-match checklist" }} />
         <Stack.Screen name="availability" options={{ title: "Availability" }} />
         <Stack.Screen name="whats-new" options={{ title: "What's new" }} />
+        <Stack.Screen name="live-display" options={{ title: "Dugout display" }} />
       </Stack.Protected>
       <Stack.Protected guard={!open}>
         <Stack.Screen name="login" options={{ headerShown: false }} />

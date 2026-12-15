@@ -26,6 +26,10 @@ The watch can't open the iPhone app for you. To set up a match on the phone, ope
 
 Finished matches go to your iPhone automatically, even when you're out of range for a while: they're queued and delivered when the phone is back. The summary on the watch says **✓ On your phone** once the phone has confirmed it.
 
+## The dugout display
+
+With the [dugout display](guide/phone.md#the-dugout-display) turned on in the iPhone app, the watch sends the match to it itself during a match, online through your iPhone (in reach, even locked) or the watch's own Wi-Fi or cellular.
+
 ## Updates
 
 The watch app comes inside the iPhone app, so it updates whenever the iPhone app does (through TestFlight while it's in testing).

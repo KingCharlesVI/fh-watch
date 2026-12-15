@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "matchId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+    },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "ready",
+        "playing",
+        "break",
+        "next_period",
+        "full_time",
+        "shootout",
+        "ended"
+      ]
+    },
+    "period": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "periods": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "periodLengthMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400000
+    },
+    "running": {
+      "type": "boolean"
+    },
+    "periodElapsedMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400000
+    },
+    "breakRemainingMs": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "teams": {
+      "type": "object",
+      "properties": {
+        "home": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            }
+          },
+          "required": [
+            "name",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "away": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            }
+          },
+          "required": [
+            "name",
+            "color"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "home",
+        "away"
+      ],
+      "additionalProperties": false
+    },
+    "score": {
+      "type": "object",
+      "properties": {
+        "home": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        },
+        "away": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        }
+      },
+      "required": [
+        "home",
+        "away"
+      ],
+      "additionalProperties": false
+    },
+    "suspensions": {
+      "maxItems": 24,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "team": {
+            "type": "string",
+            "enum": [
+              "home",
+              "away"
+            ],
+            "description": "Which team an event belongs to."
+          },
+          "player": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "green",
+              "yellow"
+            ]
+          },
+          "remainingMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 86400000
+          },
+          "totalMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 86400000
+          }
+        },
+        "required": [
+          "team",
+          "player",
+          "color",
+          "remainingMs",
+          "totalMs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "goals": {
+      "maxItems": 60,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "team": {
+            "type": "string",
+            "enum": [
+              "home",
+              "away"
+            ],
+            "description": "Which team an event belongs to."
+          },
+          "player": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "clockMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 86400000
+          }
+        },
+        "required": [
+          "team",
+          "player",
+          "period",
+          "clockMs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "shootout": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "home": {
+              "maxItems": 40,
+              "type": "array",
+              "items": {
+                "type": "boolean"
+              }
+            },
+            "away": {
+              "maxItems": 40,
+              "type": "array",
+              "items": {
+                "type": "boolean"
+              }
+            }
+          },
+          "required": [
+            "home",
+            "away"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "venue": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "competition": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "matchId",
+    "at",
+    "phase",
+    "period",
+    "periods",
+    "periodLengthMs",
+    "running",
+    "periodElapsedMs",
+    "breakRemainingMs",
+    "teams",
+    "score",
+    "suspensions",
+    "goals",
+    "shootout",
+    "venue",
+    "competition"
+  ],
+  "additionalProperties": false,
+  "$id": "https://fh-watch.local/schema/live.schema.json"
+}

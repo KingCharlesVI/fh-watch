@@ -1,6 +1,6 @@
 import { fixtureWhen } from "@fh/shared";
-import { CalendarDays } from "lucide-react";
-import { answerAppointment, askForCover, resetCalendarLink, takeCover } from "@/app/actions/umpiring";
+import { CalendarDays, MonitorPlay } from "lucide-react";
+import { answerAppointment, askForCover, resetCalendarLink, resetLiveDisplay, takeCover } from "@/app/actions/umpiring";
 import { ActionForm } from "@/components/ActionForm";
 import { AppointmentBadge, roleLabel } from "@/components/AppointmentBadge";
 import { CopyButton } from "@/components/CopyButton";
@@ -10,18 +10,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { requireUser } from "@/lib/session";
-import type { Club, Items, MyAppointment } from "@/lib/types";
+import type { Club, Items, LiveDisplay, MyAppointment } from "@/lib/types";
 
 export const metadata = { title: "Appointments" };
 
 /** Your appointments from clubs: answer them, ask for cover, take others' over, and subscribe to them in a calendar. */
 export default async function AppointmentsPage() {
   await requireUser("/appointments");
-  const [mine, cover, clubs, calendar] = await Promise.all([
+  const [mine, cover, clubs, calendar, display] = await Promise.all([
     api<Items<MyAppointment>>("/v1/me/appointments"),
     api<Items<MyAppointment>>("/v1/me/cover-requests"),
     api<Items<Club>>("/v1/me/umpiring-clubs"),
     api<{ url: string }>("/v1/me/calendar"),
+    api<LiveDisplay>("/v1/me/live-display"),
   ]);
   const asked = mine.items.filter((a) => a.status === "offered");
   const accepted = mine.items.filter((a) => a.status === "accepted");
@@ -137,6 +138,33 @@ export default async function AppointmentsPage() {
             variant="outline"
             inline
             confirm={{ title: "Make a new address?", description: "The old one stops working, so calendars subscribed to it need the new one.", action: "Make a new address" }}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <MonitorPlay className="size-5 text-muted-foreground" /> Dugout display
+          </CardTitle>
+          <CardDescription>
+            Open this address on a tablet by the pitch, and it shows the clock, the score and suspensions as your watch runs them, so no one
+            needs to ask you how long is left. Turn it on once in the phone app (Settings, Dugout display); then your watch sends the match
+            itself, online through your phone (keep it near the pitch; the tablet can use its hotspot). The address stays the same for every
+            match; anyone with it sees the match you&apos;re umpiring.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex flex-wrap gap-2">
+            <Input readOnly value={display.url} aria-label="Dugout display address" className="max-w-xl font-mono text-xs" />
+            <CopyButton value={display.url} label="Copy address" />
+          </div>
+          <ActionForm
+            action={resetLiveDisplay}
+            submitLabel="Make a new address"
+            variant="outline"
+            inline
+            confirm={{ title: "Make a new address?", description: "The old one stops showing your matches.", action: "Make a new address" }}
           />
         </CardContent>
       </Card>

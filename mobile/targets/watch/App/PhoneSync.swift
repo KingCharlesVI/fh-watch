@@ -11,6 +11,8 @@ import WatchConnectivity
 /// - The umpire's workout, if recorded, goes with the match as `fitness`, apart from the document.
 /// - The phone can send a match setup, `["setup": json]`.
 /// - The watch app's version goes in the application context, for update notices on the phone.
+/// - For the dugout display the phone puts its settings in the application context; the watch
+///   sends the match in play to the API itself with them (see LiveSender).
 final class PhoneSync: NSObject, WCSessionDelegate {
     private let store: MatchStore
     /// A setup that arrived from the phone, and a match the phone confirmed: on the main actor.

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LiveState } from "./live.js";
 import { MatchDocument, SCHEMA_VERSION } from "./schema.js";
 
 /**
@@ -12,4 +13,10 @@ export function buildMatchJsonSchema(): Record<string, unknown> {
     ...generated,
     $id: `https://fh-watch.local/schema/match.v${SCHEMA_VERSION}.schema.json`,
   };
+}
+
+/** JSON Schema for the dugout display's snapshot (live.ts), written to `schema/live.schema.json` likewise. */
+export function buildLiveJsonSchema(): Record<string, unknown> {
+  const generated = z.toJSONSchema(LiveState, { target: "draft-2020-12" }) as Record<string, unknown>;
+  return { ...generated, $id: "https://fh-watch.local/schema/live.schema.json" };
 }

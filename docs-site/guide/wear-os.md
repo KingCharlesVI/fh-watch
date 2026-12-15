@@ -128,6 +128,10 @@ The match goes to your phone automatically whenever it's in reach, even hours la
 - **Delete from watch** removes a match. If your phone has it, it stays there.
 - The watch deletes matches 30 days after your phone has received them.
 
+## The dugout display
+
+With the [dugout display](guide/phone.md#the-dugout-display) turned on in the phone app, the watch sends the clock, the score and the suspensions to it itself during a match, online through your phone (in reach, even locked and with the app closed) or the watch's own Wi-Fi or mobile data. Nothing changes on the watch.
+
 ## Settings
 
 | Setting | |

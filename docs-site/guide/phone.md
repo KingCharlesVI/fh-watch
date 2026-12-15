@@ -96,6 +96,17 @@ Once a match has a day, it's also on the website, under **Umpiring → Upcoming*
 
 If a club appoints you, **Upcoming** also shows its requests to **Accept** or **Decline**, and matches you're second umpire for. A match you accept as the watch umpire joins the list already set up, marked **Appointed** and showing who you're umpiring with: add the colours and captains, and send it to the watch as usual. Until you send it, it follows any change the club makes; if you delete it, it isn't added again. You're reminded the day before. Appointments are fetched when the app opens and when you come back to it; pull down on **Upcoming** to fetch them now. **Availability**, next to **New match**, shows a month at a time, up to a year ahead: tap a day to say you're free or not, press and hold one to give the hours you can do, and pick the weekdays you're never free. Asking for cover, and taking someone else's over, are on the website. See [Club umpiring](guide/club-umpiring.md).
 
+## The dugout display
+
+A screen by the pitch (a tablet, say) can show the clock, the score, the cards' suspensions counting down and the breaks, as your watch runs them, so the teams and spectators needn't ask you how long is left.
+
+1. **Settings → Dugout display** shows the display's address and a QR code. Open it on the tablet; tap **Full screen** there. The address is yours and stays the same every week, so you can bookmark it. **New address** changes it, if it's been passed around.
+2. Turn on **Send matches to the display**, once, with a signal and the watch nearby. It stays on for every match until you turn it off.
+
+From then on the watch sends the match to the display by itself: the phone app needn't be open, and the phone can be locked in your bag. The watch goes online through the phone's connection while it's in Bluetooth reach (or its own Wi-Fi or mobile data, if it has them), so keep the phone near the pitch and online; a tablet on the phone's hotspot works.
+
+The watch sends whenever something changes, and every 30 seconds besides; between those, the display keeps counting by itself. If the watch loses its connection for a while, the display carries on counting, and catches up as soon as it's back. It shows your latest match for 12 hours, and anyone with the address can see it. Turning the switch on from another phone stops the first phone's watch sending.
+
 ## Backups and moving phones
 
 Uploaded matches are safe on the website. Anything only on the phone isn't, so back up now and then:
@@ -111,7 +122,7 @@ Uploaded matches are safe on the website. Anything only on the phone isn't, so b
 | --- | --- |
 | **Account** | Your name, email and roles, **Manage on the website**, and **Sign out**. Signing out removes the matches from this phone; anything not uploaded is lost, so it warns you first. |
 | **Notifications** | One switch for all the app's notifications: a reminder when a match from your watch hasn't been uploaded 2 hours after it arrived, and at 6pm the day before a match a club has appointed you to. Turning it on asks for the phone's permission the first time; turning it off cancels any reminders already scheduled. |
-| **Watch** | Whether your watch is connected, and **Set up a match**. A match from the watch that couldn't be read shows here, with a way to export it. |
+| **Watch** | Whether your watch is connected, **Set up a match** and **Dugout display** (below). A match from the watch that couldn't be read shows here, with a way to export it. |
 | **Health Connect** (Android) | Save workouts to Health Connect, for Samsung Health and other fitness apps. See [Workouts](guide/workouts.md). |
 | **Your matches** | Backups and importing. |
 | **Feedback** | **Report a bug** or **Suggest a feature**: opens the form on the project's GitHub (it needs a free GitHub account). A bug report starts with the app's version and your phone and watch models filled in. Issues there are public, so leave out players' names and anything private. |

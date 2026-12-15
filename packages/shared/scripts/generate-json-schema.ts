@@ -1,5 +1,10 @@
 import { writeFileSync } from "node:fs";
-import { MATCH_SCHEMA_PATH, serializeMatchJsonSchema } from "./match-schema-file.js";
+import { LIVE_SCHEMA_PATH, MATCH_SCHEMA_PATH, serializeLiveJsonSchema, serializeMatchJsonSchema } from "./match-schema-file.js";
 
-writeFileSync(MATCH_SCHEMA_PATH, serializeMatchJsonSchema());
-console.log(`Wrote ${MATCH_SCHEMA_PATH}`);
+for (const [path, content] of [
+  [MATCH_SCHEMA_PATH, serializeMatchJsonSchema()],
+  [LIVE_SCHEMA_PATH, serializeLiveJsonSchema()],
+]) {
+  writeFileSync(path, content);
+  console.log(`Wrote ${path}`);
+}

@@ -1,5 +1,6 @@
 import type { FastifyBaseLogger } from "fastify";
 import type { AppDeps } from "./deps.js";
+import { purgeLiveMatches } from "./services/live.js";
 import { purgeExpired } from "./services/matches.js";
 import { purgeAnsweredRequests } from "./services/retention.js";
 import { emailUmpiringGaps } from "./services/umpiring-gaps.js";
@@ -26,6 +27,7 @@ export function startJobs(deps: AppDeps, log: FastifyBaseLogger): () => void {
   const purgeRequests = run("purge-requests", () => purgeAnsweredRequests(deps));
   const umpiringGaps = run("umpiring-gaps", () => emailUmpiringGaps(deps));
   const purgeDeliveries = run("purge-webhook-deliveries", () => purgeOldDeliveries(deps));
+  const purgeLive = run("purge-live-matches", () => purgeLiveMatches(deps));
   // One run at a time: a slow receiver mustn't stack runs up.
   let delivering = false;
   const webhooks = run("webhooks", async () => {
@@ -43,6 +45,7 @@ export function startJobs(deps: AppDeps, log: FastifyBaseLogger): () => void {
     setInterval(purgeRequests, PURGE_EVERY_MS),
     setInterval(umpiringGaps, GAPS_EVERY_MS),
     setInterval(purgeDeliveries, PURGE_EVERY_MS),
+    setInterval(purgeLive, PURGE_EVERY_MS),
     setInterval(webhooks, WEBHOOKS_EVERY_MS),
   ];
   for (const t of timers) t.unref();
@@ -50,6 +53,7 @@ export function startJobs(deps: AppDeps, log: FastifyBaseLogger): () => void {
   void purgeRequests();
   void umpiringGaps();
   void purgeDeliveries();
+  void purgeLive();
   void webhooks();
 
   return () => timers.forEach(clearInterval);

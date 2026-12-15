@@ -33,6 +33,8 @@ import kotlinx.coroutines.tasks.await
  *   apart from the match document: it's the umpire's, and is never published.
  * - The watch app's version is kept at `/watch-info`, so the phone can tell when
  *   there's a newer watch app to install.
+ * - For the dugout display the phone puts a DataItem at `/live-config`; the watch sends the
+ *   match in play to the API itself with it (see [LiveSender]).
  */
 class WatchSync(private val context: Context, private val dao: MatchDao, private val fitness: FitnessTracker) {
     private val data by lazy { Wearable.getDataClient(context) }

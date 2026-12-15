@@ -3,6 +3,7 @@ import { type ReactNode, createContext, useCallback, useContext, useEffect, useM
 import { NetworkError } from "@/core/api";
 import { api, sessionEvents, sync } from "@/services";
 import { type PushStatus, disablePush, enablePush, notificationSetting, turnOffNotifications } from "@/services/push";
+import { turnOffLiveDisplay } from "@/services/live";
 import { syncUploadReminders } from "@/services/upload-reminders";
 import { refreshAppointments } from "./appointments";
 import { cachedUser } from "@/services/storage";
@@ -79,6 +80,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       async signOut() {
         await disablePush(push);
+        // The watch stops sending to this umpire's display.
+        await turnOffLiveDisplay();
         await api.logout();
         await sync.clear();
         await cachedUser.set(null);

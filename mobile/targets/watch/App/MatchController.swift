@@ -18,6 +18,10 @@ final class MatchController {
     static let undoWindowMs: Int64 = 10_000
     /// How long a shoot-out lasts (FIH).
     static let shootoutMs: Int64 = 8_000
+    /// How often the match goes to the dugout display when nothing has changed.
+    static let liveEveryMs: Int64 = 30_000
+    /// How soon to try again when the display's server couldn't be reached.
+    static let liveRetryMs: Int64 = 5_000
 
     /// The match being played, or nil.
     private(set) var active: MatchRecord?
@@ -40,6 +44,7 @@ final class MatchController {
     @ObservationIgnored private var createdAt: Int64 = 0
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var shootoutTimer: Task<Void, Never>?
+    @ObservationIgnored private var liveTask: Task<Void, Never>?
 
     init(store: MatchStore, prefs: Prefs, sync: PhoneSync) {
         self.store = store
@@ -58,6 +63,7 @@ final class MatchController {
         guard let row = store.active() else { return }
         createdAt = row.createdAt
         active = row.record
+        sendLive()
         tick()
         if row.record.clock.phase != .ready { Task { await workout.recover() } }
     }
@@ -68,6 +74,7 @@ final class MatchController {
         let record = try Engine.newMatch(settings: settings, teams: teams, venue: venue, now: now, competition: competition)
         save(record)
         active = record
+        sendLive()
     }
 
     /// Throws away a match that never started.
@@ -76,6 +83,7 @@ final class MatchController {
         store.delete(record.id)
         active = nil
         stopTicking()
+        sendLive()
     }
 
     /// Applies an action to the match. With `undoLabel`, the event it records can be
@@ -96,6 +104,7 @@ final class MatchController {
         guard next != current else { return }
         save(next)
         active = next
+        sendLive()
         // The clock may have started or stopped, or a suspension begun.
         scheduleTick()
         if next.document.events.dropFirst(current.document.events.count).contains(where: { if case .shootoutAttempt = $0 { return true } else { return false } }) {
@@ -147,6 +156,7 @@ final class MatchController {
         if result.record != current {
             save(result.record)
             active = result.record
+            sendLive()
         }
         Haptics.alert(result.alerts)
         scheduleTick()
@@ -162,6 +172,23 @@ final class MatchController {
         }
         RunLoop.main.add(t, forMode: .common)
         timer = t
+    }
+
+    /// The dugout display: the match as it stands, to the API, now and every `liveEveryMs` until
+    /// it next changes, so the display catches up after a dropout. A change cancels the wait (and a
+    /// request still going), so each one goes at once. With the display off, this only looks at
+    /// the iPhone's settings now and then.
+    private func sendLive() {
+        liveTask?.cancel()
+        liveTask = nil
+        guard let record = active else { return }
+        liveTask = Task {
+            while !Task.isCancelled {
+                guard let json = record.liveJSON(currentMoment()) else { return }
+                let result = await LiveSender.send(matchId: record.id, json: json)
+                try? await Task.sleep(for: .milliseconds(result == .retry ? Self.liveRetryMs : Self.liveEveryMs))
+            }
+        }
     }
 
     private func stopTicking() {
@@ -186,6 +213,16 @@ final class MatchController {
         active = nil
         undoOffer = nil
         stopTicking()
+        sendLive()
+        // The final whistle, for the display: the match stops being active, so nothing else sends it.
+        if let json = record.liveJSON(currentMoment()) {
+            Task {
+                if await LiveSender.send(matchId: record.id, json: json) == .retry {
+                    try? await Task.sleep(for: .milliseconds(Self.liveRetryMs))
+                    _ = await LiveSender.send(matchId: record.id, json: json)
+                }
+            }
+        }
         finishedId = record.id
         storeVersion += 1
         Task {

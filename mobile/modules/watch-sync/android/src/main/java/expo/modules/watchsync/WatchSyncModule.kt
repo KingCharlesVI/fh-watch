@@ -6,6 +6,7 @@ import android.util.Log
 import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.MessageClient
+import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
@@ -75,6 +76,20 @@ class WatchSyncModule : Module() {
       }
     }
 
+    // The dugout display: what the watch needs to send the match in play to the API itself
+    // (`enabled`, `apiUrl`, `token`), as a DataItem at /live-config. The Data Layer keeps it on the
+    // watch, and delivers it whenever the watch is next in reach.
+    AsyncFunction("setLiveConfig") { enabled: Boolean, apiUrl: String, token: String? ->
+      val request = PutDataMapRequest.create(LIVE_CONFIG_PATH).apply {
+        dataMap.putBoolean("enabled", enabled)
+        dataMap.putString("apiUrl", apiUrl)
+        if (token != null) dataMap.putString("token", token)
+        dataMap.putLong("updatedAt", System.currentTimeMillis())
+      }.asPutDataRequest().setUrgent()
+      // Without the Wearable API (no paired watch) there's nothing to set.
+      runCatching { Tasks.await(Wearable.getDataClient(context).putDataItem(request)) }.isSuccess
+    }
+
     // A new watch app (an APK downloaded from GitHub) to every watch in reach, streamed over a
     // channel at /update-apk. The watch's GitHub build keeps it for the umpire to install there,
     // and answers at /update-received: "ready", or "rejected" if it isn't a newer copy of its
@@ -117,6 +132,7 @@ class WatchSyncModule : Module() {
 
   companion object {
     private const val TAG = "WatchSync"
+    private const val LIVE_CONFIG_PATH = "/live-config"
     private const val UPDATE_PATH = "/update-apk"
     private const val UPDATE_RECEIVED_PATH = "/update-received"
     private const val ANSWER_WAIT_MS = 120_000L

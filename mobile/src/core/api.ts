@@ -5,6 +5,8 @@ import type {
   Competition,
   FullMatch,
   Items,
+  LiveDisplay,
+  LiveSendToken,
   Match,
   MatchDocument,
   MatchReview,
@@ -167,6 +169,12 @@ export class ApiClient {
   /** Sets a match's video, and where its moments are in it. */
   putVideo = (id: string, video: MatchVideoInput) => this.request<{ video: MatchVideo }>(`/v1/matches/${id}/video`, { method: "PUT", body: video });
   deleteVideo = (id: string) => this.request(`/v1/matches/${id}/video`, { method: "DELETE" });
+
+  /** Your dugout display's address, for a screen by the pitch. */
+  liveDisplay = () => this.request<LiveDisplay>("/v1/me/live-display");
+  resetLiveDisplay = () => this.request<LiveDisplay>("/v1/me/live-display/reset", { method: "POST" });
+  /** A new token for the watch to send its match in play with (any earlier one stops working). */
+  liveSendToken = () => this.request<LiveSendToken>("/v1/me/live-display/token", { method: "POST" });
 
   searchTeams = (q: string) => this.request<Items<TeamWithClub>>("/v1/teams", { query: { q } });
   searchVenues = (q: string) => this.request<Items<Venue>>("/v1/venues", { query: { q } });

@@ -26,6 +26,7 @@ const ROLE_NAMES = { admin: "Admin", umpire: "Umpire", club_admin: "Club admin" 
 
 export default function SettingsScreen() {
   const { rows } = useMatches();
+  const { user } = useAuth();
   const [importing, setImporting] = useState(false);
   const [backingUp, setBackingUp] = useState(false);
 
@@ -74,6 +75,9 @@ export default function SettingsScreen() {
         <WatchStatus />
         {watchSyncAvailable && (
           <Button title="Set up a match" variant="secondary" icon="create-outline" onPress={() => router.push("/setup")} />
+        )}
+        {watchSyncAvailable && ONLINE && user && (
+          <Button title="Dugout display" variant="outline" icon="tv-outline" onPress={() => router.push("/live-display")} />
         )}
         {__DEV__ && (
           <Button

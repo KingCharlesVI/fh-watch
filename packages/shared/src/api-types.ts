@@ -1,3 +1,4 @@
+import type { LiveState } from "./live.js";
 import type { Role } from "./policy.js";
 import type { MatchDocument } from "./schema.js";
 import type { MatchSummary } from "./summary.js";
@@ -66,6 +67,27 @@ export interface MatchReview {
   rating: number | null;
   notes: string;
   updatedAt: string;
+}
+
+/** What the umpire's watch sends its live match with (`X-Live-Token`). Shown once; a new one replaces it. */
+export interface LiveSendToken {
+  token: string;
+}
+
+/** An umpire's dugout display: the address to open on the screen by the pitch. */
+export interface LiveDisplay {
+  code: string;
+  url: string;
+}
+
+/** What a dugout display polls for: the umpire's match in play, if there is one. */
+export interface LiveFeed {
+  /** The server's clock, so the display can count on from the watch's snapshot without trusting its own. */
+  serverTime: string;
+  /** Null when nothing is being sent. */
+  state: LiveState | null;
+  /** When the API last heard from the watch. */
+  updatedAt: string | null;
 }
 
 export interface Revision {

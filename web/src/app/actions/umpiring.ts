@@ -224,3 +224,7 @@ export async function setCompetitionLevel(_: FormState, fd: FormData): Promise<F
     "/admin/competitions",
   );
 }
+
+export async function resetLiveDisplay(_: FormState): Promise<FormState> {
+  return attempt(() => api("/v1/me/live-display/reset", { method: "POST" }), "There's a new display address. Open it on the screen again.", "/appointments");
+}

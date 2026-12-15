@@ -83,6 +83,8 @@ android {
         unitTests.all {
             // The match contract the watch must produce, generated from the shared Zod schema.
             it.systemProperty("matchSchema", rootProject.file("../schema/match.schema.json").absolutePath)
+            // The dugout display's snapshot, likewise.
+            it.systemProperty("liveSchema", rootProject.file("../schema/live.schema.json").absolutePath)
         }
     }
 }

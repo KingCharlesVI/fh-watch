@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import addFormatsModule from "ajv-formats";
 import { describe, expect, it } from "vitest";
-import { MATCH_SCHEMA_PATH, serializeMatchJsonSchema } from "../scripts/match-schema-file.js";
+import { LIVE_SCHEMA_PATH, MATCH_SCHEMA_PATH, serializeLiveJsonSchema, serializeMatchJsonSchema } from "../scripts/match-schema-file.js";
 import { buildMatchJsonSchema } from "../src/json-schema.js";
 import { MatchDocument } from "../src/schema.js";
 import { leagueMatch, shootoutMatch } from "./fixtures.js";
@@ -49,5 +49,9 @@ describe("match schema", () => {
 
   it("committed schema/match.schema.json is up to date (run `pnpm gen:schema`)", () => {
     expect(readFileSync(MATCH_SCHEMA_PATH, "utf8").replace(/\r\n/g, "\n")).toBe(serializeMatchJsonSchema());
+  });
+
+  it("committed schema/live.schema.json is up to date (run `pnpm gen:schema`)", () => {
+    expect(readFileSync(LIVE_SCHEMA_PATH, "utf8").replace(/\r\n/g, "\n")).toBe(serializeLiveJsonSchema());
   });
 });

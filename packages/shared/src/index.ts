@@ -10,4 +10,5 @@ export * from "./edit.js";
 export * from "./report.js";
 export * from "./umpiring.js";
 export * from "./video.js";
+export * from "./live.js";
 export type * from "./api-types.js";

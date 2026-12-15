@@ -41,6 +41,21 @@ public class WatchSyncModule: Module {
       []
     }
 
+    // The dugout display: what the watch needs to send the match in play to the API itself, in
+    // the application context, which WatchConnectivity keeps on the watch and delivers whenever
+    // it's next in reach. The watch's own context (its version) goes the other way, apart.
+    AsyncFunction("setLiveConfig") { (enabled: Bool, apiUrl: String, token: String?) -> Bool in
+      guard let session = WatchReceiver.shared.session else { return false }
+      var context: [String: Any] = ["liveEnabled": enabled, "liveApiUrl": apiUrl]
+      if let token { context["liveToken"] = token }
+      do {
+        try session.updateApplicationContext(context)
+        return true
+      } catch {
+        return false
+      }
+    }
+
     // Setup on phone: to the watch if it's in reach now. Returns how many watches got it.
     AsyncFunction("sendSetup") { (json: String, promise: Promise) in
       guard let session = WatchReceiver.shared.session, session.isReachable else {

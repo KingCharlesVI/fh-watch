@@ -43,6 +43,8 @@ interface WatchSyncNative {
   /** Streams a new watch app to every watch in reach (Android), and waits for them to answer. */
   sendWatchUpdate?(path: string): Promise<WatchUpdateResult>;
   watchVersions(): Promise<WatchVersion[]>;
+  /** The dugout display's settings, kept on the watch: it sends the match in play to the API itself. */
+  setLiveConfig(enabled: boolean, apiUrl: string, token: string | null): Promise<boolean>;
   addListener(event: "onMatchReceived", listener: (e: { id: string }) => void): { remove(): void };
 }
 
@@ -60,6 +62,7 @@ export const WatchSync = {
   /** Android only: the iPhone's native module has no such function (Apple Watch apps update through TestFlight). */
   sendWatchUpdate: (path: string): Promise<WatchUpdateResult> => native?.sendWatchUpdate?.(path) ?? Promise.resolve({ sent: 0, ready: 0, rejected: 0 }),
   watchVersions: () => native?.watchVersions() ?? Promise.resolve([]),
+  setLiveConfig: (enabled: boolean, apiUrl: string, token: string | null) => native?.setLiveConfig(enabled, apiUrl, token) ?? Promise.resolve(false),
   onMatchReceived(listener: (id: string) => void): () => void {
     const sub = native?.addListener("onMatchReceived", (e) => listener(e.id));
     return () => sub?.remove();

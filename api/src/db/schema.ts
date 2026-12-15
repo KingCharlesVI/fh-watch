@@ -1,4 +1,4 @@
-import { type FixtureFormat, ROLES, type MatchDocument, UMPIRE_LEVELS, type VideoMomentTime, type VideoPeriodStart } from "@fh/shared";
+import { type FixtureFormat, type LiveState, ROLES, type MatchDocument, UMPIRE_LEVELS, type VideoMomentTime, type VideoPeriodStart } from "@fh/shared";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -476,6 +476,38 @@ export const matchReviews = pgTable(
     updatedAt: createdAt(),
   },
   (t) => [primaryKey({ columns: [t.matchId, t.userId] }), index().on(t.userId), check("match_reviews_rating", sql`${t.rating} between 1 and 5`)],
+);
+
+/**
+ * An umpire's dugout display address. Like the calendar link, the code is kept as it is so it can
+ * be shown again: it only shows the clock and score of the match they're umpiring, and can be replaced.
+ * The send token is what the umpire's watch sends the match with, straight to the API: it can do
+ * nothing else, so a watch needn't hold the umpire's session. Only its hash is kept.
+ */
+export const liveDisplays = pgTable("live_displays", {
+  userId: uuid()
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  code: text().notNull().unique(),
+  sendTokenHash: text().unique(),
+  createdAt: createdAt(),
+});
+
+/**
+ * The latest snapshot of a match in play, as the watch sent it. Not a match
+ * yet: one is uploaded only after the final whistle, so the id needn't be in `matches`. Kept two days.
+ */
+export const liveMatches = pgTable(
+  "live_matches",
+  {
+    matchId: uuid().primaryKey(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    state: jsonb().$type<LiveState>().notNull(),
+    updatedAt: createdAt(),
+  },
+  (t) => [index().on(t.userId, t.updatedAt.desc())],
 );
 
 export const refreshTokens = pgTable(
