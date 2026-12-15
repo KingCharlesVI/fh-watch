@@ -208,7 +208,8 @@ class EngineTest {
         m = m.startPeriod(t.now)
         t.advance(4 * MIN - 1)
         var tick = m.tick(t.now)
-        assertTrue(tick.alerts.isEmpty())
+        // Nearly over: the warning, not the end.
+        assertEquals(listOf(Alert.SuspensionEnding(m.suspensionCardSeq(), Side.AWAY, 4)), tick.alerts)
         t.advance(1)
         tick = tick.record.tick(t.now)
         m = tick.record
@@ -242,6 +243,34 @@ class EngineTest {
         t.advance(2 * MIN)
         val tick = m.tick(t.now)
         assertEquals(listOf(2, 8), tick.alerts.map { (it as Alert.SuspensionOver).player })
+    }
+
+    @Test
+    fun `a suspension warns 10 seconds before it ends, once, and pauses with the clock`() {
+        var m = newMatch().startPeriod(t.now)
+        m = m.card(Side.HOME, 2, CardKind.GREEN, t.now)
+        t.advance(2 * MIN - 10_001)
+        assertTrue(m.tick(t.now).alerts.isEmpty())
+        t.advance(1)
+        var tick = m.tick(t.now)
+        assertEquals(listOf(Alert.SuspensionEnding(m.suspensionCardSeq(), Side.HOME, 2)), tick.alerts)
+        m = tick.record.stopClock(t.now)
+        t.advance(MIN)
+        assertTrue(m.tick(t.now).alerts.isEmpty())
+        m = m.resumeClock(t.now)
+        t.advance(10_000)
+        tick = m.tick(t.now)
+        assertEquals(listOf(Alert.SuspensionOver(m.suspensionCardSeq(), Side.HOME, 2)), tick.alerts)
+    }
+
+    @Test
+    fun `a suspension that ended unseen gives no late warning`() {
+        var m = newMatch().startPeriod(t.now)
+        m = m.card(Side.HOME, 2, CardKind.GREEN, t.now)
+        t.advance(5 * MIN)
+        val tick = m.tick(t.now)
+        assertEquals(listOf(Alert.SuspensionOver(m.suspensionCardSeq(), Side.HOME, 2)), tick.alerts)
+        assertTrue(tick.record.tick(t.now).alerts.isEmpty())
     }
 
     @Test
@@ -296,6 +325,7 @@ class EngineTest {
         }
         assertEquals(
             listOf(
+                710L to listOf(Alert.SuspensionEnding(m.suspensionCardSeq(), Side.HOME, 4)),
                 720L to listOf(Alert.SuspensionOver(m.suspensionCardSeq(), Side.HOME, 4)),
                 780L to listOf(Alert.TwoMinutesLeft(1)),
                 840L to listOf(Alert.OneMinuteLeft(1)),

@@ -210,14 +210,15 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(m.suspensions(t.now).map(\.remainingMs), [240_000])
 
         m = try m.startPeriod(t.now)
+        let cardSeq = m.document.events.first { if case .card = $0 { return true } else { return false } }!.seq
         t.advance(4 * MIN - 1)
         var tick = m.tick(t.now)
-        XCTAssertTrue(tick.alerts.isEmpty)
+        // Nearly over: the warning, not the end.
+        XCTAssertEqual(tick.alerts, [.suspensionEnding(cardSeq: cardSeq, team: .away, player: 4)])
         t.advance(1)
         tick = tick.record.tick(t.now)
         m = tick.record
         guard case let .cardEnd(end) = m.document.events.last else { return XCTFail("no card end") }
-        let cardSeq = m.document.events.first { if case .card = $0 { return true } else { return false } }!.seq
         XCTAssertEqual(end, CardEnd(seq: end.seq, wallTime: t.now.iso, period: 2, clockMs: 4 * MIN, refSeq: cardSeq))
         XCTAssertEqual(tick.alerts, [.suspensionOver(cardSeq: cardSeq, team: .away, player: 4)])
         XCTAssertTrue(m.suspensions(t.now).isEmpty)
@@ -246,6 +247,34 @@ final class EngineTests: XCTestCase {
         t.advance(2 * MIN)
         let players = m.tick(t.now).alerts.compactMap { if case let .suspensionOver(_, _, p) = $0 { return p } else { return nil } }
         XCTAssertEqual(players, [2, 8])
+    }
+
+    func testASuspensionWarns10SecondsBeforeItEndsOnceAndPausesWithTheClock() throws {
+        var m = try newMatch().startPeriod(t.now)
+        m = try m.card(team: .home, player: 2, kind: .green, now: t.now)
+        let cardSeq = m.document.events.last!.seq
+        t.advance(2 * MIN - 10_001)
+        XCTAssertTrue(m.tick(t.now).alerts.isEmpty)
+        t.advance(1)
+        var tick = m.tick(t.now)
+        XCTAssertEqual(tick.alerts, [.suspensionEnding(cardSeq: cardSeq, team: .home, player: 2)])
+        m = try tick.record.stopClock(t.now)
+        t.advance(MIN)
+        XCTAssertTrue(m.tick(t.now).alerts.isEmpty)
+        m = try m.resumeClock(t.now)
+        t.advance(10_000)
+        tick = m.tick(t.now)
+        XCTAssertEqual(tick.alerts, [.suspensionOver(cardSeq: cardSeq, team: .home, player: 2)])
+    }
+
+    func testASuspensionThatEndedUnseenGivesNoLateWarning() throws {
+        var m = try newMatch().startPeriod(t.now)
+        m = try m.card(team: .home, player: 2, kind: .green, now: t.now)
+        let cardSeq = m.document.events.last!.seq
+        t.advance(5 * MIN)
+        let tick = m.tick(t.now)
+        XCTAssertEqual(tick.alerts, [.suspensionOver(cardSeq: cardSeq, team: .home, player: 2)])
+        XCTAssertTrue(tick.record.tick(t.now).alerts.isEmpty)
     }
 
     func testASuspensionThatRanOutWhileTheWatchWasOffIsLoggedWhenItRanOut() throws {
@@ -296,8 +325,9 @@ final class EngineTests: XCTestCase {
             due.append(((t.elapsed - start) / 1000, tick.alerts))
             m = tick.record
         }
-        XCTAssertEqual(due.map(\.0), [720, 780, 840, 900])
+        XCTAssertEqual(due.map(\.0), [710, 720, 780, 840, 900])
         XCTAssertEqual(due.map(\.1), [
+            [.suspensionEnding(cardSeq: cardSeq, team: .home, player: 4)],
             [.suspensionOver(cardSeq: cardSeq, team: .home, player: 4)],
             [.twoMinutesLeft(period: 1)],
             [.oneMinuteLeft(period: 1)],

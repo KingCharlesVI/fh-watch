@@ -81,7 +81,7 @@ Tap **+**, then:
 3. The **player**: the shirt number is needed. If the player already has a card this match, the watch shows it and asks before carrying on.
 4. **Why** (optional): danger, breakdown of play, physical misconduct, dissent, or other.
 
-Suspensions count down **only while the clock runs**, so they pause for stoppages and breaks and carry over into the next period, as the rules say. The watch buzzes when one ends. The page lists current suspensions (with **paused** while the clock is stopped) and earlier cards.
+Suspensions count down **only while the clock runs**, so they pause for stoppages and breaks and carry over into the next period, as the rules say. The watch buzzes twice, long, when one has 10 seconds left, and three times, long, when it ends. The page lists current suspensions (with **paused** while the clock is stopped) and earlier cards.
 
 ### Settings (during a match)
 
@@ -96,9 +96,11 @@ You can tell them apart without looking:
 
 | You feel | It means |
 | --- | --- |
-| One buzz | The clock started or stopped; a suspension is over |
+| One buzz | The clock started or stopped |
 | Two buzzes | Two minutes left in the period |
 | Three buzzes | One minute left |
+| Two long buzzes | A suspension has 10 seconds left: get the player ready |
+| Three long buzzes | A suspension is over |
 | Long, short, short, long | Time up: the end of the period, or of a shoot-out's 8 seconds |
 | Four quick buzzes | The end of a break |
 

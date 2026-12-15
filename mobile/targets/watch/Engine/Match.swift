@@ -77,9 +77,14 @@ enum Alert: Equatable {
     case twoMinutesLeft(period: Int)
     case oneMinuteLeft(period: Int)
     case timeUp(period: Int)
+    /// `suspensionWarningMs` of a suspension left: the player is nearly due back.
+    case suspensionEnding(cardSeq: Int, team: Side, player: Int?)
     case suspensionOver(cardSeq: Int, team: Side, player: Int?)
     case breakOver(afterPeriod: Int)
 }
+
+/// How long before a suspension ends the umpire is warned.
+let suspensionWarningMs: Int64 = 10_000
 
 struct MatchRuleError: Error, Equatable, CustomStringConvertible {
     let message: String
@@ -442,7 +447,14 @@ extension MatchRecord {
             }
         }
 
-        for s in record.suspensions(now) where s.remainingMs <= 0 {
+        for s in record.suspensions(now) {
+            // A suspension shorter than the warning gets none.
+            if (1...suspensionWarningMs).contains(s.remainingMs) && s.totalMs > suspensionWarningMs {
+                once("cardsoon:\(s.cardSeq)", .suspensionEnding(cardSeq: s.cardSeq, team: s.team, player: s.player))
+            }
+            if s.remainingMs > 0 { continue }
+            // Ended without the warning (after a gap, say): it's no longer due.
+            record.fired.insert("cardsoon:\(s.cardSeq)")
             let (period, clockMs) = record.clockAt(s.endsAtMatchMs)
             let cardSeq = s.cardSeq
             record = record.appending { .cardEnd(CardEnd(seq: $0, wallTime: now.iso, period: period, clockMs: clockMs, refSeq: cardSeq)) }
@@ -480,7 +492,12 @@ extension MatchRecord {
             if length > 120_000 && !fired.contains("two:\(c.period)") && left > 60_000 { waits.append(left - 120_000) }
             if length > 60_000 && !fired.contains("minute:\(c.period)") && left > 0 { waits.append(left - 60_000) }
             if !fired.contains("time:\(c.period)") { waits.append(left) }
-            waits += suspensions(now).map(\.remainingMs)
+            for s in suspensions(now) {
+                if !fired.contains("cardsoon:\(s.cardSeq)") && s.totalMs > suspensionWarningMs && s.remainingMs > suspensionWarningMs {
+                    waits.append(s.remainingMs - suspensionWarningMs)
+                }
+                waits.append(s.remainingMs)
+            }
         case .breakTime:
             if !fired.contains("break:\(c.period)") { waits.append(breakRemainingMs(now)) }
         default:

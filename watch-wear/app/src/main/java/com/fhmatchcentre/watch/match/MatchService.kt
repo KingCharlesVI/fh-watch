@@ -145,9 +145,11 @@ class MatchService : LifecycleService() {
 /**
  * Distinct patterns, so the umpire can tell alerts apart without looking:
  *
- * - clock started or stopped, a suspension over: one buzz
+ * - clock started or stopped: one buzz
  * - two minutes left in the period: two buzzes
  * - one minute left: three buzzes
+ * - 10 seconds left of a suspension: two long buzzes
+ * - a suspension over: three long buzzes
  * - end of the period, and the 8 seconds of a shoot-out: long, short, short, long
  * - end of a break: four quick buzzes
  */
@@ -161,7 +163,8 @@ class Haptics(context: Context) {
                     is Alert.TwoMinutesLeft -> buzzes(2)
                     is Alert.OneMinuteLeft -> buzzes(3)
                     is Alert.TimeUp -> PERIOD_END
-                    is Alert.SuspensionOver -> buzzes(1)
+                    is Alert.SuspensionEnding -> buzzes(2, LONG_BUZZ_MS)
+                    is Alert.SuspensionOver -> buzzes(3, LONG_BUZZ_MS)
                     is Alert.BreakOver -> longArrayOf(0, 120, 80, 120, 80, 120, 80, 120)
                 },
             )
@@ -174,7 +177,8 @@ class Haptics(context: Context) {
     /** A shoot-out's 8 seconds are up. */
     fun shootoutTimeUp() = vibrate(PERIOD_END)
 
-    private fun buzzes(n: Int): LongArray = longArrayOf(0) + List(n) { listOf(BUZZ_MS, GAP_MS) }.flatten().dropLast(1).toLongArray()
+    private fun buzzes(n: Int, length: Long = BUZZ_MS): LongArray =
+        longArrayOf(0) + List(n) { listOf(length, GAP_MS) }.flatten().dropLast(1).toLongArray()
 
     private fun vibrate(pattern: LongArray) {
         val effect = VibrationEffect.createWaveform(pattern, -1)
@@ -190,6 +194,9 @@ class Haptics(context: Context) {
     private companion object {
         const val BUZZ_MS = 300L
         const val GAP_MS = 200L
+
+        /** Suspension alerts are long, to tell them from the period's two- and one-minute ones. */
+        const val LONG_BUZZ_MS = 650L
         val PERIOD_END = longArrayOf(0, 800, 200, 200, 150, 200, 200, 800)
     }
 }

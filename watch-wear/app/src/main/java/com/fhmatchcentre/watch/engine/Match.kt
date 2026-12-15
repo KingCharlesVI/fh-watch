@@ -81,9 +81,14 @@ sealed interface Alert {
     data class TwoMinutesLeft(val period: Int) : Alert
     data class OneMinuteLeft(val period: Int) : Alert
     data class TimeUp(val period: Int) : Alert
+    /** [SUSPENSION_WARNING_MS] of a suspension left: the player is nearly due back. */
+    data class SuspensionEnding(val cardSeq: Int, val team: Side, val player: Int?) : Alert
     data class SuspensionOver(val cardSeq: Int, val team: Side, val player: Int?) : Alert
     data class BreakOver(val afterPeriod: Int) : Alert
 }
+
+/** How long before a suspension ends the umpire is warned. */
+const val SUSPENSION_WARNING_MS = 10_000L
 
 class MatchRuleException(message: String) : IllegalStateException(message)
 
@@ -363,7 +368,13 @@ fun MatchRecord.tick(now: Moment): Tick {
     }
 
     for (s in record.suspensions(now)) {
+        // A suspension shorter than the warning gets none.
+        if (s.remainingMs in 1..SUSPENSION_WARNING_MS && s.totalMs > SUSPENSION_WARNING_MS) {
+            once("cardsoon:${s.cardSeq}", Alert.SuspensionEnding(s.cardSeq, s.team, s.player))
+        }
         if (s.remainingMs > 0) continue
+        // Ended without the warning (after a gap, say): it's no longer due.
+        record = record.copy(fired = record.fired + "cardsoon:${s.cardSeq}")
         val (period, clockMs) = record.clockAt(s.endsAtMatchMs)
         val seq = s.cardSeq
         record = record.append({ CardEnd(it, now.iso, period, clockMs, seq) })
@@ -402,7 +413,12 @@ fun MatchRecord.untilNextTick(now: Moment): Long? {
             if (settings.periodLengthMs > 120_000 && "two:${c.period}" !in fired && left > 60_000) waits += left - 120_000
             if (settings.periodLengthMs > 60_000 && "minute:${c.period}" !in fired && left > 0) waits += left - 60_000
             if ("time:${c.period}" !in fired) waits += left
-            suspensions(now).forEach { waits += it.remainingMs }
+            suspensions(now).forEach {
+                if ("cardsoon:${it.cardSeq}" !in fired && it.totalMs > SUSPENSION_WARNING_MS && it.remainingMs > SUSPENSION_WARNING_MS) {
+                    waits += it.remainingMs - SUSPENSION_WARNING_MS
+                }
+                waits += it.remainingMs
+            }
         }
         Phase.BREAK -> if ("break:${c.period}" !in fired) waits += breakRemainingMs(now)
         else -> {}

@@ -156,7 +156,7 @@ The watch app does everything MatchGear does and works fully offline. The only e
 | Cards | Green 2 min, yellow 5 or 10 min, red. The player's shirt number is required. Suspension timers count only while the match clock runs, per FIH rules. Up to 6 timers can run at once. |
 | Penalty corners and strokes | One tap per team. The count shows on the summary screen. |
 | Shootout | Offered when a match ends drawn, if enabled. Tracks rounds per team with sudden death. |
-| Haptics | One buzz when the clock starts or stops (however it was done) and when a suspension ends; two buzzes at 2 minutes left in a period; three at 1 minute left; long–short–short–long at the end of a period; four quick buzzes at the end of a break. |
+| Haptics | One buzz when the clock starts or stops (however it was done); two buzzes at 2 minutes left in a period; three at 1 minute left; two long buzzes when a suspension has 10 s left and three long when it ends (on Apple Watch, slower falling taps); long–short–short–long at the end of a period; four quick buzzes at the end of a break. |
 | Match list | Past matches are stored on the watch, each with a sync status (Not synced / Synced). A match can be deleted from its summary; one the phone already has stays on the phone. |
 
 **Keeping the app running during a match**
