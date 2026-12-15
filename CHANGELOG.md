@@ -1,3 +1,20 @@
+## [2.2.0-beta.34] - 2026-12-15
+
+### 🚀 Features
+
+- *(watch)* Buzz 10 seconds before a suspension ends, and when it does
+- *(phone)* Link draft matches' teams to the club directory by themselves
+- A match's video, with its key moments placed by the video's own time
+- The umpire's private review of a match
+- The dugout display, sent by the watch itself
+
+### 🐛 Bug Fixes
+
+- *(phone)* No green line along the top of the header
+
+### 🚜 Refactor
+
+- *(api)* Load a match for an action in the matches service
 ## [2.2.0-beta.33] - 2026-12-09
 
 ### 🚀 Features
