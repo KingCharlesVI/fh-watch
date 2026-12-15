@@ -1,5 +1,5 @@
 import { hasRole } from "@fh/shared";
-import { EyeOff, Link2, Pencil, TriangleAlert } from "lucide-react";
+import { EyeOff, Link2, Pencil, TriangleAlert, Video } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deleteMatch, publishMatch, unpublishMatch } from "@/app/actions/matches";
@@ -51,6 +51,11 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
                 <Button asChild>
                   <Link href={`/matches/${id}/edit`}>
                     <Pencil /> Edit match
+                  </Link>
+                </Button>
+                <Button variant="outline" asChild>
+                  <Link href={`/matches/${id}/video`}>
+                    <Video /> {data.video ? "Video" : "Add video"}
                   </Link>
                 </Button>
                 {m.status === "draft" ? (

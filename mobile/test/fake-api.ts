@@ -155,7 +155,7 @@ export class FakeApi {
       if (method === "GET") {
         const m = this.matches.get(id);
         if (!m) return problem(404, "Match not found.");
-        return json(200, { match: this.dto(id), document: m.revisions.at(-1)!.document, summary: summarizeMatch(m.revisions.at(-1)!.document) });
+        return json(200, { match: this.dto(id), document: m.revisions.at(-1)!.document, summary: summarizeMatch(m.revisions.at(-1)!.document), video: null });
       }
       if (method === "PUT") return this.put(id, body, headers.get("if-match"));
     }

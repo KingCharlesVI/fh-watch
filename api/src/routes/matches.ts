@@ -29,6 +29,7 @@ import { HttpError, badRequest, forbidden, notFound } from "../lib/errors.js";
 import { parseIfMatch, revisionEtag } from "../lib/etag.js";
 import { Limit, containsPattern } from "../lib/sql.js";
 import { audit } from "../services/audit.js";
+import { videoFor } from "../services/video.js";
 import { queueMatchEvent } from "../services/webhooks.js";
 
 import {
@@ -188,7 +189,7 @@ export const matchRoutes =
     async function fullMatch(match: MatchRow, umpires: UmpireRow[], reply: FastifyReply): Promise<FullMatch> {
       const document = await currentDocument(match);
       reply.header("etag", revisionEtag(match.currentRevision));
-      return { match: matchDto(match, umpires, config.webUrl), document, summary: summarizeMatch(document) };
+      return { match: matchDto(match, umpires, config.webUrl), document, summary: summarizeMatch(document), video: await videoFor(db, match.id) };
     }
 
     // ---- Upload and edit ----

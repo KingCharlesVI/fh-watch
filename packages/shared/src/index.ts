@@ -9,4 +9,5 @@ export * from "./changes.js";
 export * from "./edit.js";
 export * from "./report.js";
 export * from "./umpiring.js";
+export * from "./video.js";
 export type * from "./api-types.js";

@@ -1,6 +1,6 @@
 "use server";
 
-import { DEFAULT_COLOURS, type MatchDocument, TIME_PATTERN, type Team, type ValidationIssue, localInstant, readDay, recordedMatch } from "@fh/shared";
+import { DEFAULT_COLOURS, type MatchDocument, type MatchVideoInput, TIME_PATTERN, type Team, type ValidationIssue, localInstant, readDay, recordedMatch } from "@fh/shared";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError, LISTS_TAG, api } from "@/lib/api";
@@ -166,4 +166,22 @@ export async function setSecondUmpire(id: string, value: { userId: string } | { 
   } catch (err) {
     return { ok: false, error: formError(err)?.error ?? "Couldn't save." };
   }
+}
+
+// ---- Video ----
+
+export type VideoResult = { ok: true } | { ok: false; error: string; details?: string[] };
+
+/** Sets a match's video, or takes it off with `null`. The match page shows it straight away. */
+export async function saveVideo(id: string, video: MatchVideoInput | null): Promise<VideoResult> {
+  try {
+    if (video) await api(`/v1/matches/${id}/video`, { method: "PUT", body: video });
+    else await api(`/v1/matches/${id}/video`, { method: "DELETE" });
+  } catch (err) {
+    const state = formError(err);
+    return { ok: false, error: state?.error ?? "Couldn't save the video.", details: state?.details };
+  }
+  refresh(id);
+  revalidatePath("/m/[code]", "page");
+  return { ok: true };
 }

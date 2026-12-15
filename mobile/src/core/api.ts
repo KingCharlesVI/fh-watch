@@ -7,6 +7,8 @@ import type {
   Items,
   Match,
   MatchDocument,
+  MatchVideo,
+  MatchVideoInput,
   MyAppointment,
   Page,
   PlannedMatch,
@@ -154,6 +156,10 @@ export class ApiClient {
   setSecondUmpire(id: string, value: { userId: string } | { name: string } | null) {
     return this.request<{ match: Match }>(`/v1/matches/${id}/umpires/2`, value ? { method: "PUT", body: value } : { method: "DELETE" });
   }
+
+  /** Sets a match's video, and where its moments are in it. */
+  putVideo = (id: string, video: MatchVideoInput) => this.request<{ video: MatchVideo }>(`/v1/matches/${id}/video`, { method: "PUT", body: video });
+  deleteVideo = (id: string) => this.request(`/v1/matches/${id}/video`, { method: "DELETE" });
 
   searchTeams = (q: string) => this.request<Items<TeamWithClub>>("/v1/teams", { query: { q } });
   searchVenues = (q: string) => this.request<Items<Venue>>("/v1/venues", { query: { q } });

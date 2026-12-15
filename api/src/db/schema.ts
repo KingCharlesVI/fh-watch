@@ -1,4 +1,4 @@
-import { type FixtureFormat, ROLES, type MatchDocument, UMPIRE_LEVELS } from "@fh/shared";
+import { type FixtureFormat, ROLES, type MatchDocument, UMPIRE_LEVELS, type VideoMomentTime, type VideoPeriodStart } from "@fh/shared";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -442,6 +442,24 @@ export const matchRevisions = pgTable(
   },
   (t) => [primaryKey({ columns: [t.matchId, t.revision] })],
 );
+
+/**
+ * A match's video, and where its key moments are in it (see packages/shared/src/video.ts). Kept
+ * apart from the match document: it's added after the match, often days later, and changing
+ * it isn't a change to what happened, so it makes no new revision.
+ */
+export const matchVideos = pgTable("match_videos", {
+  matchId: uuid()
+    .primaryKey()
+    .references(() => matches.id, { onDelete: "cascade" }),
+  url: text().notNull(),
+  /** Where in the video each period started, as the umpire gave it. */
+  periodStarts: jsonb().$type<VideoPeriodStart[]>().notNull().default([]),
+  /** Moments placed by hand, over the times worked out from the period starts. */
+  moments: jsonb().$type<VideoMomentTime[]>().notNull().default([]),
+  updatedBy: uuid().references(() => users.id, { onDelete: "set null" }),
+  updatedAt: createdAt(),
+});
 
 export const refreshTokens = pgTable(
   "refresh_tokens",

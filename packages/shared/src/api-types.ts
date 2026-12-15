@@ -2,6 +2,7 @@ import type { Role } from "./policy.js";
 import type { MatchDocument } from "./schema.js";
 import type { MatchSummary } from "./summary.js";
 import type { ValidationIssue } from "./validate.js";
+import type { MatchVideo } from "./video.js";
 
 // Shapes of the API's JSON responses (see the API's OpenAPI docs at /v1/docs), for the website and phone app.
 
@@ -51,6 +52,8 @@ export interface FullMatch {
   match: Match;
   document: MatchDocument;
   summary: MatchSummary;
+  /** The match's video and its key moments' times in it, if an umpire has added one. */
+  video: MatchVideo | null;
 }
 
 export interface Revision {

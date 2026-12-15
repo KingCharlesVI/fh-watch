@@ -26,10 +26,15 @@ Opening a match shows:
 - The **score by period** and the **statistics** (cards, and corners and strokes in older matches).
 - **Your workout**, if the watch recorded one: see [Workouts](guide/workouts.md).
 - The **umpires**.
+- The **video**, if you've added one (below).
 
 ### Linking the teams
 
 A match from the watch has the team names you typed, and the app links each one to its club team by itself, so the match appears on the club's pages: a team you've picked before for the same name, or the one team on the website that the name fits (e.g. `Hawks M1` for **Oxford Hawks M1**). Linked this way, the match says **Team linked automatically**, with **Change** if it picked wrongly. Where it can't be sure, **Check the teams** says why: tap the right team if it offers a few, or **Edit match** to search. What you pick there is remembered for next time. Nothing is linked without a signal, or in a match you've published.
+
+### Video
+
+**Add video** takes the match's video: a YouTube link, a Veo link, or a link to a video file. Then give the time in the video at which each period started (e.g. `2:15`), and every goal, card and missed stroke is placed in the video from the time the watch recorded it, not the match clock, so stoppages and breaks don't throw it out. **Key moments** then lists them: tap one to open the video a few seconds before it. Veo can't open at a time, so its moments show the time to skip to. On the website you can also move any moment to where it really is in the video.
 
 ### Uploading and publishing
 

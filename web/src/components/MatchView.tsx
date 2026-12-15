@@ -1,4 +1,4 @@
-import { type MatchEvent, describeEvent, eventTime, periodLabel } from "@fh/shared";
+import { type MatchEvent, describeEvent, eventTime, periodLabel, videoMoments } from "@fh/shared";
 import { Download, FileJson, FileSpreadsheet, FileText } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { formatLongDateTime, formatTime } from "@/lib/format";
 import type { FullMatch, Items, TeamWithClub } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { HeaderPanel } from "./HeaderPanel";
+import { MatchVideoPlayer } from "./MatchVideoPlayer";
 import { ShareButton } from "./ShareButton";
 
 const TIMELINE_TYPES = new Set<MatchEvent["type"]>(["goal", "card", "penalty_corner", "penalty_stroke", "shootout_attempt", "note"]);
@@ -25,6 +26,7 @@ export function MatchView({ data, downloadBase }: { data: FullMatch; downloadBas
       <Scoreboard data={data} downloadBase={downloadBase} />
       <nav aria-label="Match sections" className="sticky top-16 z-30 -mx-4 flex gap-2 bg-background/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
         {[
+          ...(data.video ? [["#video", "Video"]] : []),
           ["#timeline", "Timeline"],
           ["#stats", "Stats"],
           ["#details", "Details"],
@@ -34,6 +36,11 @@ export function MatchView({ data, downloadBase }: { data: FullMatch; downloadBas
           </a>
         ))}
       </nav>
+      {data.video && (
+        <Section id="video" title="Video">
+          <MatchVideoPlayer url={data.video.url} moments={videoMoments(data.document, data.video)} teams={data.document.teams} />
+        </Section>
+      )}
       <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
         <Timeline data={data} />
         <div className="space-y-6">

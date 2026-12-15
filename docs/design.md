@@ -245,7 +245,8 @@ Upgrading a phone from the alpha to the beta keeps its matches: signing in clear
 | Register | The website's form in the app: name, email, password twice, and an optional club request (search the club directory, or ask for a club that isn't listed). The API emails a link to confirm the address, so the screen then points at the inbox, with a way to send the email again. |
 | Reset your password | Two steps: ask for the email, then paste the link from it (the token is taken out of whatever is pasted) and choose a new password. The emailed link is a website address, so this is what saves a trip to the browser; the reset ends every session the account had. |
 | Matches | Tabs: New from watch, Drafts, Published (alpha: New and Saved). Each row shows the teams, score, date and an upload status badge. Published matches with unlinked teams show a "Link teams" badge. |
-| Match detail | Score header, per-period summary, event timeline, and card and penalty-corner totals. Team checks (below). |
+| Match detail | Score header, per-period summary, event timeline, and card and penalty-corner totals. Team checks (below) and the video card (Key moments, opening the video at each). |
+| Match video | The link (YouTube, Veo or a video file) and the video time each period started; saved straight to the API (`PUT /matches/{id}/video`), so it needs a signal. Moments placed by hand on the website are kept. |
 | Edit match | Link the home and away teams to clubs and teams (searchable), set venue and competition (typed, or picked from the lists as the umpire types), add umpire 2, add, change or void events, and add notes. The score updates live as events change. |
 | Publish | Uploads any changes first, then publishes. Unpublish takes it off the website again. |
 | Share | QR code shown full screen, plus a copy-link button and the native share sheet. |
@@ -331,6 +332,7 @@ The API is a versioned REST service (`/v1`) written in Fastify, and all input is
 | `POST /import` | Admin | Add clubs and teams, venues or competitions from a spreadsheet's rows, with `dryRun` to preview |
 | `/clubs/{id}/umpires`, `/clubs/{id}/fixtures`, `/me/appointments`, `/me/availability`, `/me/calendar`, `/calendar/{token}.ics` and more | Club admin (own club), the umpire, admin | Club umpiring, described under Roles & permissions below; every route is in the API reference |
 | `GET /venues?q=` · `POST /venues` · `PATCH/DELETE /venues/{id}`, and the same at `/competitions` | Read: public · Add: umpire or admin (an existing name, in any capitals, is answered with that one) · Rename and delete: admin | The venue and competition lists: all of one, or those whose name has every word of `q`, for setting up and editing a match |
+| `PUT /matches/{id}/video` · `DELETE …` | Anyone who can edit the match | The match video: `url` (https; YouTube, Veo or a file), `periodStarts` (the video time each period began) and `moments` (a goal's or card's time placed by hand). The match's DTO carries it as `video`, so it's public once the match is. Moments are worked out by `videoMoments` in the shared package from the events' wall times, not the match clock, so stoppages and breaks don't move them. |
 | `GET/POST /club-requests` · `POST /club-requests/{id}/approve` · `/reject` | Signed in (own) / admin | Ask for a new club or to be a club's admin; admins review |
 
 **Background jobs**
