@@ -1,9 +1,11 @@
-import { type Match, type MatchAccess, type MatchDocument, summarizeMatch } from "@fh/shared";
-import { type SQL, and, asc, eq, inArray, isNotNull, lt, or } from "drizzle-orm";
+import { type Match, type MatchAccess, type MatchDocument, canOnMatch, summarizeMatch } from "@fh/shared";
+import { type SQL, and, asc, eq, inArray, isNotNull, isNull, lt, or } from "drizzle-orm";
+import type { AuthUser } from "../auth.js";
 import type { DbOrTx } from "../db/client.js";
 import { emailTokens, matchRevisions, matchUmpires, matches, refreshTokens, teams } from "../db/schema.js";
 import type { AppDeps } from "../deps.js";
 import { shareCode } from "../lib/crypto.js";
+import { forbidden, notFound } from "../lib/errors.js";
 import { audit } from "./audit.js";
 import { queueMatchEvent } from "./webhooks.js";
 
@@ -94,6 +96,25 @@ export async function accessFor(db: DbOrTx, match: MatchRow, umpires?: UmpireRow
     umpireUserIds: ump.map((u) => u.userId).filter((u): u is string => u !== null),
     clubIds: clubRows.map((c) => c.clubId),
   };
+}
+
+export type MatchAction = "view" | "edit" | "publish" | "delete" | "view_history";
+
+/**
+ * Loads a live match the actor may act on. A match they can't even view is a 404, so hidden
+ * drafts can't be discovered; one they can view but not act on is a 403.
+ */
+export async function loadMatchFor(db: DbOrTx, where: SQL, actor: AuthUser | null, action: MatchAction) {
+  const [match] = await db
+    .select()
+    .from(matches)
+    .where(and(where, isNull(matches.deletedAt)));
+  if (!match) throw notFound("Match not found.");
+  const umpires = (await umpiresFor(db, [match.id])).get(match.id) ?? [];
+  const access = await accessFor(db, match, umpires);
+  if (!canOnMatch(actor, "view", access)) throw notFound("Match not found.");
+  if (!canOnMatch(actor, action, access)) throw forbidden();
+  return { match, umpires };
 }
 
 export function matchDto(m: MatchRow, umpires: UmpireRow[], webUrl: string): Match {

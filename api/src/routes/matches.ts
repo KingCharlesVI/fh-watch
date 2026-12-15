@@ -32,10 +32,12 @@ import { audit } from "../services/audit.js";
 import { queueMatchEvent } from "../services/webhooks.js";
 
 import {
+  type MatchAction,
   type MatchRow,
   type UmpireRow,
   accessFor,
   denormalize,
+  loadMatchFor,
   matchDto,
   publishMatch,
   umpiresFor,
@@ -144,27 +146,7 @@ export const matchRoutes =
       return rev!.document;
     }
 
-    /**
-     * Loads a live match the actor may act on. A match they can't even view is
-     * a 404, so hidden drafts can't be discovered; one they can view but not
-     * act on is a 403.
-     */
-    async function loadForAction(
-      where: SQL,
-      actor: AuthUser | null,
-      action: "view" | "edit" | "publish" | "delete" | "view_history",
-    ) {
-      const [match] = await db
-        .select()
-        .from(matches)
-        .where(and(where, isNull(matches.deletedAt)));
-      if (!match) throw notFound("Match not found.");
-      const umpires = (await umpiresFor(db, [match.id])).get(match.id) ?? [];
-      const access = await accessFor(db, match, umpires);
-      if (!canOnMatch(actor, "view", access)) throw notFound("Match not found.");
-      if (!canOnMatch(actor, action, access)) throw forbidden();
-      return { match, umpires };
-    }
+    const loadForAction = (where: SQL, actor: AuthUser | null, action: MatchAction) => loadMatchFor(db, where, actor, action);
 
     async function dtoFor(id: string) {
       const [match] = await db.select().from(matches).where(eq(matches.id, id));
