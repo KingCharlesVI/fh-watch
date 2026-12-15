@@ -24,6 +24,7 @@ import { clubRoutes } from "./routes/clubs.js";
 import { fixtureRoutes } from "./routes/fixtures.js";
 import { importRoutes } from "./routes/import.js";
 import { listRoutes } from "./routes/lists.js";
+import { matchReviewRoutes } from "./routes/match-reviews.js";
 import { matchVideoRoutes } from "./routes/match-videos.js";
 import { matchRoutes } from "./routes/matches.js";
 import { plannedMatchRoutes } from "./routes/planned-matches.js";
@@ -127,6 +128,7 @@ export async function buildApp(deps: AppDeps, options: { logger?: FastifyBaseLog
       await v1.register(listRoutes(deps));
       await v1.register(matchRoutes(deps));
       await v1.register(matchVideoRoutes(deps));
+      await v1.register(matchReviewRoutes(deps));
       await v1.register(plannedMatchRoutes(deps));
       await v1.register(accessRequestRoutes(deps));
       await v1.register(importRoutes(deps));

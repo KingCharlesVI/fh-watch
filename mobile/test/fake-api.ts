@@ -24,6 +24,8 @@ export const CLUBS = [
 
 export class FakeApi {
   readonly matches = new Map<string, StoredMatch>();
+  /** The umpire's reviews, by match. */
+  readonly reviews = new Map<string, { matchId: string; rating: number | null; notes: string; updatedAt: string }>();
   /** Accounts created through /auth/register, and how many confirmation emails each got. */
   readonly registrations: { email: string; displayName: string; clubRequest?: unknown }[] = [];
   readonly verificationEmails: string[] = [];
@@ -140,6 +142,18 @@ export class FakeApi {
       this.duringNextList = null;
       await during?.();
       return json(200, { items, nextCursor: null });
+    }
+
+    const review = /^\/v1\/matches\/([^/]+)\/review$/.exec(path);
+    if (review) {
+      const id = review[1]!;
+      if (!this.matches.has(id)) return problem(404, "Match not found.");
+      if (method === "PUT") {
+        const { rating, notes } = body as { rating: number | null; notes: string };
+        if (rating === null && !notes.trim()) this.reviews.delete(id);
+        else this.reviews.set(id, { matchId: id, rating, notes: notes.trim(), updatedAt: new Date(this.now()).toISOString() });
+      }
+      return json(200, { review: this.reviews.get(id) ?? null });
     }
 
     const one = /^\/v1\/matches\/([^/]+)(?:\/(publish|unpublish))?$/.exec(path);

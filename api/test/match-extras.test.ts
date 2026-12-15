@@ -56,3 +56,34 @@ describe("a match's video", () => {
     expect((await put({ url: "https://app.veo.co/matches/hawks-reading/" })).json().video.provider).toBe("veo");
   });
 });
+
+describe("an umpire's review of a match", () => {
+  it("is private to that umpire, even from their colleague and admins", async () => {
+    const sam = await t.createUser();
+    const alex = await t.createUser();
+    const admin = await t.createUser({ roles: ["admin"] });
+    const id = await upload(sam, true);
+    await req("PUT", `/v1/matches/${id}/umpires/2`, sam.headers, { userId: alex.user.id });
+
+    expect((await req("GET", `/v1/matches/${id}/review`, sam.headers)).json()).toEqual({ review: null });
+    const saved = await req("PUT", `/v1/matches/${id}/review`, sam.headers, { rating: 4, notes: "  Missed a foot in Q3; talk about positioning at PCs.  " });
+    expect(saved.json().review).toMatchObject({ matchId: id, rating: 4, notes: "Missed a foot in Q3; talk about positioning at PCs." });
+
+    // Alex keeps their own; Sam's isn't theirs to see.
+    expect((await req("GET", `/v1/matches/${id}/review`, alex.headers)).json()).toEqual({ review: null });
+    await req("PUT", `/v1/matches/${id}/review`, alex.headers, { rating: 5, notes: "" });
+    expect((await req("GET", `/v1/matches/${id}/review`, sam.headers)).json().review.rating).toBe(4);
+    expect((await req("GET", `/v1/matches/${id}/review`, admin.headers)).statusCode).toBe(403);
+    // Not in the match, its exports or anything public.
+    expect((await req("GET", `/v1/matches/${id}/export.json`)).body).not.toContain("positioning");
+  });
+
+  it("is removed when emptied, and refuses a rating out of 5", async () => {
+    const sam = await t.createUser();
+    const id = await upload(sam);
+    await req("PUT", `/v1/matches/${id}/review`, sam.headers, { rating: 3, notes: "ok" });
+    expect((await req("PUT", `/v1/matches/${id}/review`, sam.headers, { rating: 6, notes: "" })).statusCode).toBe(400);
+    expect((await req("PUT", `/v1/matches/${id}/review`, sam.headers, { rating: null, notes: "   " })).json()).toEqual({ review: null });
+    expect((await req("GET", `/v1/matches/${id}/review`, sam.headers)).json()).toEqual({ review: null });
+  });
+});

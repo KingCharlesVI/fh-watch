@@ -461,6 +461,23 @@ export const matchVideos = pgTable("match_videos", {
   updatedAt: createdAt(),
 });
 
+/** An umpire's own notes on a match they umpired. Only they see them. */
+export const matchReviews = pgTable(
+  "match_reviews",
+  {
+    matchId: uuid()
+      .notNull()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    rating: integer(),
+    notes: text().notNull().default(""),
+    updatedAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.matchId, t.userId] }), index().on(t.userId), check("match_reviews_rating", sql`${t.rating} between 1 and 5`)],
+);
+
 export const refreshTokens = pgTable(
   "refresh_tokens",
   {

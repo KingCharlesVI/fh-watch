@@ -27,6 +27,7 @@ Opening a match shows:
 - **Your workout**, if the watch recorded one: see [Workouts](guide/workouts.md).
 - The **umpires**.
 - The **video**, if you've added one (below).
+- **Your review** (below).
 
 ### Linking the teams
 
@@ -35,6 +36,10 @@ A match from the watch has the team names you typed, and the app links each one 
 ### Video
 
 **Add video** takes the match's video: a YouTube link, a Veo link, or a link to a video file. Then give the time in the video at which each period started (e.g. `2:15`), and every goal, card and missed stroke is placed in the video from the time the watch recorded it, not the match clock, so stoppages and breaks don't throw it out. **Key moments** then lists them: tap one to open the video a few seconds before it. Veo can't open at a time, so its moments show the time to skip to. On the website you can also move any moment to where it really is in the video.
+
+### Your review
+
+**Your review** is for you: a rating from one to five and notes on how it went and what to work on. Only you can see it, not your colleague or the clubs, even when the match is published. It's kept on the website with your account, so it follows you to the website and another phone.
 
 ### Uploading and publishing
 

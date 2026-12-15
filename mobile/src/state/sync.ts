@@ -98,8 +98,8 @@ export function useSyncTriggers(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     // After fetching: drafts from the server get their teams linked too.
-    const refresh = () => void sync.refresh().catch(() => {}).then(autoLinkDrafts).catch(() => {});
-    const upload = () => void sync.uploadPending().catch(() => {});
+    const refresh = () => void sync.refresh().catch(() => {}).then(autoLinkDrafts).then(() => sync.pushReviews()).catch(() => {});
+    const upload = () => void sync.uploadPending().catch(() => {}).then(() => sync.pushReviews()).catch(() => {});
     refresh();
     const app = AppState.addEventListener("change", (s) => s === "active" && refresh());
     const net = Network.addNetworkStateListener((s) => s.isInternetReachable && upload());

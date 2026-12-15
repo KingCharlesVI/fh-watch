@@ -56,6 +56,18 @@ export interface FullMatch {
   video: MatchVideo | null;
 }
 
+/**
+ * An umpire's own notes on a match they umpired, with a rating out of 5 for how it went.
+ * Private: only that umpire ever sees them, never their colleague, a club or an admin.
+ */
+export interface MatchReview {
+  matchId: string;
+  /** 1 to 5, or null if not rated. */
+  rating: number | null;
+  notes: string;
+  updatedAt: string;
+}
+
 export interface Revision {
   revision: number;
   source: "watch" | "mobile" | "web";

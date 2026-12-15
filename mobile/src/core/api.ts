@@ -7,6 +7,7 @@ import type {
   Items,
   Match,
   MatchDocument,
+  MatchReview,
   MatchVideo,
   MatchVideoInput,
   MyAppointment,
@@ -156,6 +157,12 @@ export class ApiClient {
   setSecondUmpire(id: string, value: { userId: string } | { name: string } | null) {
     return this.request<{ match: Match }>(`/v1/matches/${id}/umpires/2`, value ? { method: "PUT", body: value } : { method: "DELETE" });
   }
+
+  /** Your own review of a match you umpired; only you see it. */
+  getReview = (id: string) => this.request<{ review: MatchReview | null }>(`/v1/matches/${id}/review`);
+  /** Saves it; one with no rating and no notes is removed. */
+  putReview = (id: string, rating: number | null, notes: string) =>
+    this.request<{ review: MatchReview | null }>(`/v1/matches/${id}/review`, { method: "PUT", body: { rating, notes } });
 
   /** Sets a match's video, and where its moments are in it. */
   putVideo = (id: string, video: MatchVideoInput) => this.request<{ video: MatchVideo }>(`/v1/matches/${id}/video`, { method: "PUT", body: video });

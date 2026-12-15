@@ -7,6 +7,7 @@ import { ONLINE, WEB_URL } from "@/config";
 import { errorMessage } from "@/core/api";
 import { offenceSummary, redCards } from "@/core/red-card";
 import type { LocalMatch } from "@/core/store";
+import { ReviewCard } from "@/features/review-card";
 import { TeamChecks } from "@/features/team-checks";
 import { VideoCard } from "@/features/video-card";
 import { FitnessCard, ScoreCard, StatsCard, StatusBadges, Timeline, formatDateTime } from "@/features/match-view";
@@ -108,6 +109,7 @@ export default function MatchScreen() {
       <Timeline doc={doc} summary={summary} />
       <StatsCard summary={summary} />
       {ONLINE && <VideoCard match={m} />}
+      <ReviewCard match={m} />
       {m.fitness && <FitnessCard fitness={m.fitness} footer={<HealthConnectSave match={m} act={act} busy={busy} />} />}
       <Card title="Umpires">
         <T>

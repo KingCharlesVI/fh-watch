@@ -1,6 +1,7 @@
 import type { Match, MatchDocument, ValidationIssue } from "@fh/shared";
 import type { Fitness } from "./fitness";
 import type { RedCardReport } from "./red-card";
+import type { LocalReview } from "./review";
 import type { TeamChecks } from "./team-links";
 
 /** One match as this phone knows it: what's been received or edited here, plus the server's view. */
@@ -37,6 +38,8 @@ export interface LocalMatch {
   healthSavedAt?: string;
   /** How linking each team to the club directory by itself went (see core/team-links.ts). */
   teamChecks?: TeamChecks;
+  /** The umpire's own review of the match. Only theirs; it goes to the server once the match is there. */
+  review?: LocalReview;
   /** The server has a newer version than `baseRevision`: the umpire picks which to keep. */
   conflict: { revision: number; document: MatchDocument } | null;
   /** Why the last upload was refused (not a network problem). Uploads pause until the next edit or retry. */

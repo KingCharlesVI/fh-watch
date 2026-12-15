@@ -9,12 +9,13 @@ import { StatusBadges } from "@/components/MatchList";
 import { MatchHistory } from "@/components/MatchHistory";
 import { MatchView } from "@/components/MatchView";
 import { PageHeader } from "@/components/PageHeader";
+import { ReviewCard } from "@/components/ReviewCard";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ApiError, api, apiOrNull } from "@/lib/api";
 import { requireUser } from "@/lib/session";
-import type { FullMatch, Items, MatchHistoryEntry } from "@/lib/types";
+import type { FullMatch, Items, MatchHistoryEntry, MatchReview } from "@/lib/types";
 
 export const metadata = { title: "Manage match" };
 
@@ -33,6 +34,9 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
     throw err;
   });
   const unlinked = m.home.teamId === null || m.away.teamId === null;
+  // Only the match's own umpires keep a review of it.
+  const umpiredIt = m.umpires.some((u) => u.userId === user.id);
+  const review = umpiredIt ? (await api<{ review: MatchReview | null }>(`/v1/matches/${id}/review`)).review : null;
 
   return (
     <div className="space-y-6">
@@ -123,6 +127,8 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       )}
 
       <MatchView data={data} downloadBase={`/matches/${id}/export`} />
+
+      {umpiredIt && <ReviewCard matchId={id} initial={review} />}
 
       {history && <MatchHistory items={history.items} />}
     </div>

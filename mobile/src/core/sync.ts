@@ -2,6 +2,7 @@ import { type Match, type MatchDocument, type ValidationIssue, parseMatch } from
 import { type ApiClient, ApiError, NetworkError, errorMessage } from "./api";
 import type { Fitness } from "./fitness";
 import type { RedCardReport } from "./red-card";
+import { REVIEW_NOTES_MAX } from "./review";
 import type { LocalMatch, MatchStore } from "./store";
 import type { TeamChecks } from "./team-links";
 
@@ -118,6 +119,49 @@ export class SyncEngine {
     const row = await this.require(id);
     const others = (row.redCardReports ?? []).filter((r) => r.cardSeq !== report.cardSeq);
     await this.store.put({ ...row, redCardReports: [...others, report].sort((a, b) => a.cardSeq - b.cardSeq) });
+    this.changed();
+  }
+
+  /** Saves the umpire's review on the phone. It goes to the server with pushReviews. */
+  async saveReview(id: string, rating: number | null, notes: string) {
+    const row = await this.require(id);
+    const review = { rating, notes: notes.slice(0, REVIEW_NOTES_MAX), updatedAt: new Date(this.now()).toISOString(), synced: false };
+    await this.store.put({ ...row, review });
+    this.changed();
+  }
+
+  /**
+   * Sends reviews the server doesn't have yet, for matches that are on it. Stops at the first
+   * network failure; the rest go next time.
+   */
+  async pushReviews(): Promise<void> {
+    if (!this.userId) return;
+    for (const row of await this.store.list()) {
+      const review = row.review;
+      if (!review || review.synced || row.baseRevision === null) continue;
+      try {
+        await this.api.putReview(row.id, review.rating, review.notes);
+      } catch (err) {
+        if (err instanceof NetworkError) return;
+        // Refused (not an umpire of it any more, say): keep it here, and don't try again.
+      }
+      const current = await this.store.get(row.id);
+      // Changed again while it went: that change still has to go.
+      if (current?.review && current.review.updatedAt === review.updatedAt) await this.store.put({ ...current, review: { ...current.review, synced: true } });
+    }
+    this.changed();
+  }
+
+  /** Fetches the server's copy of the review, unless the phone has changes it hasn't sent. */
+  async pullReview(id: string): Promise<void> {
+    const row = await this.store.get(id);
+    if (!this.userId || !row || row.baseRevision === null || (row.review && !row.review.synced)) return;
+    const { review } = await this.api.getReview(id);
+    const current = await this.store.get(id);
+    if (!current || (current.review && !current.review.synced)) return;
+    const next = review ? { rating: review.rating, notes: review.notes, updatedAt: review.updatedAt, synced: true } : undefined;
+    if (same(next, current.review)) return;
+    await this.store.put({ ...current, review: next });
     this.changed();
   }
 

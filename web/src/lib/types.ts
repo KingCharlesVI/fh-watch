@@ -21,6 +21,7 @@ export type {
   Items,
   Match,
   MatchHistoryEntry,
+  MatchReview,
   MatchSide,
   Page,
   PlannedMatch,

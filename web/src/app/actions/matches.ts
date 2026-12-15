@@ -1,6 +1,6 @@
 "use server";
 
-import { DEFAULT_COLOURS, type MatchDocument, type MatchVideoInput, TIME_PATTERN, type Team, type ValidationIssue, localInstant, readDay, recordedMatch } from "@fh/shared";
+import { DEFAULT_COLOURS, type MatchDocument, type MatchReview, type MatchVideoInput, TIME_PATTERN, type Team, type ValidationIssue, localInstant, readDay, recordedMatch } from "@fh/shared";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError, LISTS_TAG, api } from "@/lib/api";
@@ -168,7 +168,7 @@ export async function setSecondUmpire(id: string, value: { userId: string } | { 
   }
 }
 
-// ---- Video ----
+// ---- Video and the umpire's own review ----
 
 export type VideoResult = { ok: true } | { ok: false; error: string; details?: string[] };
 
@@ -184,4 +184,14 @@ export async function saveVideo(id: string, video: MatchVideoInput | null): Prom
   refresh(id);
   revalidatePath("/m/[code]", "page");
   return { ok: true };
+}
+
+/** Saves the umpire's own review of a match: a rating out of 5 and notes. Only they see it. */
+export async function saveReview(id: string, rating: number | null, notes: string): Promise<{ ok: true; review: MatchReview | null } | { ok: false; error: string }> {
+  try {
+    const res = await api<{ review: MatchReview | null }>(`/v1/matches/${id}/review`, { method: "PUT", body: { rating, notes } });
+    return { ok: true, review: res.review };
+  } catch (err) {
+    return { ok: false, error: formError(err)?.error ?? "Couldn't save your review." };
+  }
 }

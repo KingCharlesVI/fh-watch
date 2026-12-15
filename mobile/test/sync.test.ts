@@ -382,6 +382,43 @@ describe("refreshing while uploading", () => {
   });
 });
 
+describe("the umpire's review", () => {
+  it("is kept on the phone, and goes to the server once the match is there", async () => {
+    const t = await setup();
+    const doc = matchDoc();
+    await t.engine.importMatch(doc, "watch");
+    await t.engine.saveReview(doc.id, 4, "Watch the PC line");
+    await t.engine.pushReviews();
+    // Not uploaded yet: nowhere to send it.
+    expect(t.server.reviews.size).toBe(0);
+    expect((await t.engine.get(doc.id))!.review).toMatchObject({ rating: 4, synced: false });
+
+    await t.engine.requestUpload(doc.id);
+    await t.engine.pushReviews();
+    expect(t.server.reviews.get(doc.id)).toMatchObject({ rating: 4, notes: "Watch the PC line" });
+    expect((await t.engine.get(doc.id))!.review!.synced).toBe(true);
+  });
+
+  it("waits offline, and the phone's unsent change wins over the server's copy", async () => {
+    const t = await setup();
+    const doc = matchDoc();
+    await t.engine.importMatch(doc, "watch");
+    await t.engine.requestUpload(doc.id);
+    t.server.reviews.set(doc.id, { matchId: doc.id, rating: 2, notes: "from the website", updatedAt: "2026-09-19T11:00:00Z" });
+    await t.engine.pullReview(doc.id);
+    expect((await t.engine.get(doc.id))!.review).toMatchObject({ rating: 2, notes: "from the website", synced: true });
+
+    await t.engine.saveReview(doc.id, 5, "better");
+    t.server.offline = true;
+    await t.engine.pushReviews();
+    await t.engine.pullReview(doc.id);
+    expect((await t.engine.get(doc.id))!.review).toMatchObject({ rating: 5, synced: false });
+    t.server.offline = false;
+    await t.engine.pushReviews();
+    expect(t.server.reviews.get(doc.id)!.rating).toBe(5);
+  });
+});
+
 describe("team checks", () => {
   it("saves a link as an edit waiting to upload, with how each side went", async () => {
     const t = await setup();
