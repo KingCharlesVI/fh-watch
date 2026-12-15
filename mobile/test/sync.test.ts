@@ -381,3 +381,18 @@ describe("refreshing while uploading", () => {
     expect(await t.engine.get(doc.id)).toBeNull();
   });
 });
+
+describe("team checks", () => {
+  it("saves a link as an edit waiting to upload, with how each side went", async () => {
+    const t = await setup();
+    const doc = matchDoc();
+    await t.engine.importMatch(doc, "watch");
+    const linked = { ...doc, teams: { ...doc.teams, home: { ...doc.teams.home, teamId: "0192a1b4-7c3e-7d2a-9f10-3b5e8c1d2a47" } } };
+    await t.engine.setTeamChecks(doc.id, { home: { name: doc.teams.home.name, status: "linked", via: "directory", teamId: linked.teams.home.teamId!, label: "Oxford Hawks M1" } }, linked);
+    const row = (await t.engine.get(doc.id))!;
+    expect(row.document!.teams.home.teamId).toBe(linked.teams.home.teamId);
+    expect(row.original!.teams.home.teamId).toBeNull();
+    expect(row.teamChecks?.home?.status).toBe("linked");
+    expect(row).toMatchObject({ dirty: true, uploadRequested: false });
+  });
+});

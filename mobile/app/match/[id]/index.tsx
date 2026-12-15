@@ -7,6 +7,7 @@ import { ONLINE, WEB_URL } from "@/config";
 import { errorMessage } from "@/core/api";
 import { offenceSummary, redCards } from "@/core/red-card";
 import type { LocalMatch } from "@/core/store";
+import { TeamChecks } from "@/features/team-checks";
 import { FitnessCard, ScoreCard, StatsCard, StatusBadges, Timeline, formatDateTime } from "@/features/match-view";
 import { sync } from "@/services";
 import { type ExportKind, saveMatch, shareMatch, shareReport } from "@/services/export";
@@ -88,6 +89,7 @@ export default function MatchScreen() {
       <StatusBadges match={m} state={state} />
 
       {ONLINE && <ServerBanners match={m} state={state} act={act} busy={busy} />}
+      {ONLINE && <TeamChecks match={m} />}
       {m.warnings.length > 0 && (
         <Banner tone="warn" icon="warning-outline" title="Worth checking">
           {m.warnings.map((w) => `• ${w.message}`).join("\n")}

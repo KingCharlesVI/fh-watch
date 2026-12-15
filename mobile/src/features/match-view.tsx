@@ -6,6 +6,7 @@ import { ONLINE } from "@/config";
 import { type Fitness, fitnessStats } from "@/core/fitness";
 import type { LocalMatch } from "@/core/store";
 import type { SyncState } from "@/core/sync";
+import { needsTeamCheck } from "./team-checks";
 import { Badge, Card, HeaderPanel, Score, Swatch, T, Text } from "@/ui/kit";
 import { CARD_COLOURS, FONT_MONO, FONT_SECTION, space, useColors } from "@/ui/theme";
 
@@ -195,7 +196,7 @@ export function StatusBadges({ match, state }: { match: LocalMatch; state: SyncS
       {state === "error" && <Badge label="Upload refused" tone="danger" icon="alert-circle-outline" />}
       {s?.status === "published" && <Badge label="Published" tone="primary" />}
       {s?.status === "draft" && <Badge label="Draft" />}
-      {unlinked && <Badge label="Link teams" tone="warn" />}
+      {unlinked && <Badge label={needsTeamCheck(match) ? "Check teams" : "Link teams"} tone="warn" />}
     </View>
   );
 }

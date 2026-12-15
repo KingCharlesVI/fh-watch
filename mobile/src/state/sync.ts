@@ -6,6 +6,7 @@ import type { SyncState } from "@/core/sync";
 import { ONLINE } from "@/config";
 import { sync } from "@/services";
 import { syncUploadReminders } from "@/services/upload-reminders";
+import { autoLinkDrafts } from "@/services/team-links";
 import { drainWatchInbox, onWatchMatch } from "@/services/watch";
 
 export interface MatchRow {
@@ -96,7 +97,8 @@ export function useWatchInbox(enabled: boolean) {
 export function useSyncTriggers(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
-    const refresh = () => void sync.refresh().catch(() => {});
+    // After fetching: drafts from the server get their teams linked too.
+    const refresh = () => void sync.refresh().catch(() => {}).then(autoLinkDrafts).catch(() => {});
     const upload = () => void sync.uploadPending().catch(() => {});
     refresh();
     const app = AppState.addEventListener("change", (s) => s === "active" && refresh());

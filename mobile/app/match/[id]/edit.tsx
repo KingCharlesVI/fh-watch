@@ -30,6 +30,7 @@ import { ONLINE } from "@/config";
 import { DirectoryField } from "@/features/directory-field";
 import { api, sync } from "@/services";
 import { searchCompetitions, searchVenues, useListAdders } from "@/services/directory";
+import { rememberTeamLink } from "@/services/team-links";
 import { useMatch } from "@/state/sync";
 import { Badge, Banner, Button, Card, Choice, Field, Row, Screen, Swatch, T, Text } from "@/ui/kit";
 import { space, useColors } from "@/ui/theme";
@@ -189,12 +190,14 @@ function TeamEditor({ side, doc, update }: { side: TeamSide; doc: MatchDocument;
             </Row>
           ) : (
             <TeamSearch
-              onPick={(t) =>
+              onPick={(t) => {
+                // Remembered, so the name the watch had links itself next time.
+                void rememberTeamLink(team.name, { id: t.id, label: `${t.club.name} ${t.name}` });
                 update((d) => {
                   d.teams[side].teamId = t.id;
                   d.teams[side].name = `${t.club.name} ${t.name}`;
-                })
-              }
+                });
+              }}
             />
           )}
         </View>

@@ -27,6 +27,10 @@ Opening a match shows:
 - **Your workout**, if the watch recorded one: see [Workouts](guide/workouts.md).
 - The **umpires**.
 
+### Linking the teams
+
+A match from the watch has the team names you typed, and the app links each one to its club team by itself, so the match appears on the club's pages: a team you've picked before for the same name, or the one team on the website that the name fits (e.g. `Hawks M1` for **Oxford Hawks M1**). Linked this way, the match says **Team linked automatically**, with **Change** if it picked wrongly. Where it can't be sure, **Check the teams** says why: tap the right team if it offers a few, or **Edit match** to search. What you pick there is remembered for next time. Nothing is linked without a signal, or in a match you've published.
+
 ### Uploading and publishing
 
 Nothing leaves the phone until you ask. A match that's only on the phone says so at the top, with **Upload**: it then goes to the website as a **draft**, which only you and your colleague can see. With no signal, it waits and goes as soon as there's a connection. Change it afterwards and it says **Upload changes**.

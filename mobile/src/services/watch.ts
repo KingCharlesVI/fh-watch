@@ -3,6 +3,7 @@ import { type Watch, WatchSync, watchSyncAvailable } from "../../modules/watch-s
 import { type InboxProblem, drainInbox } from "@/core/watch-inbox";
 import { autoSaveWorkouts } from "./health";
 import { sync } from "./index";
+import { autoLinkDrafts } from "./team-links";
 
 export { WatchSync, watchSyncAvailable };
 
@@ -30,7 +31,10 @@ export function drainWatchInbox(): Promise<void> {
         const result = await drainInbox(WatchSync, sync);
         problems = result.problems;
         for (const l of listeners) l();
-        if (result.added.length) await autoSaveWorkouts();
+        if (result.added.length) {
+          await autoSaveWorkouts();
+          await autoLinkDrafts();
+        }
       } while (again);
     } catch (err) {
       console.warn("Couldn't read matches from the watch", err);

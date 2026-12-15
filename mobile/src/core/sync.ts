@@ -3,6 +3,7 @@ import { type ApiClient, ApiError, NetworkError, errorMessage } from "./api";
 import type { Fitness } from "./fitness";
 import type { RedCardReport } from "./red-card";
 import type { LocalMatch, MatchStore } from "./store";
+import type { TeamChecks } from "./team-links";
 
 /**
  * Keeps the phone's matches and the server in step. Everything is saved on the
@@ -144,6 +145,21 @@ export class SyncEngine {
     });
     this.changed();
     return { ok: true, warnings: parsed.warnings };
+  }
+
+  /**
+   * How linking the teams by themselves went, with the document if it linked any. A link is an
+   * edit like any other: it waits on the phone for the umpire to upload it.
+   */
+  async setTeamChecks(id: string, checks: TeamChecks, document?: MatchDocument) {
+    const row = await this.require(id);
+    if (document && !same(document, row.document)) {
+      const result = await this.saveEdit(id, document);
+      if (!result.ok) return;
+    }
+    const current = await this.require(id);
+    await this.store.put({ ...current, teamChecks: checks });
+    this.changed();
   }
 
   async markSeen(id: string) {
